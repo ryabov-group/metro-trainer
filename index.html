@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Тренажёр машиниста — БКЛ ТЧ-21 (81-775/776/777)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            bkl: {
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #090d16;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Плавный скролл и скрытие полосы прокрутки для чипов */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#090d16] text-slate-100 selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Верхняя шапка (ПК + мобильная) -->
+  <header class="sticky top-0 z-30 bg-[#0f1523]/95 backdrop-blur border-b border-slate-800/80">
+    <div class="max-w-[860px] mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center text-slate-950 font-extrabold text-sm shrink-0 shadow-lg shadow-cyan-500/20">
+          11
+        </div>
+        <div class="truncate">
+          <div class="text-sm font-bold leading-tight text-white truncate">Тренажёр машиниста</div>
+          <div class="text-[11px] text-cyan-400/90 font-medium truncate">ТЧ-21 «Нижегородское» · 81-775/776/777</div>
+        </div>
+      </div>
+
+      <!-- Навигация для ПК -->
+      <nav class="hidden md:flex items-center gap-1" id="desktop-nav">
+        <button data-tab="pte" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors">ПТЭ</button>
+        <button data-tab="scenarios" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors">Аварийки</button>
+        <button data-tab="procedures" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors">Приёмка/Линия</button>
+        <button data-tab="base" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors">База</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основной контент -->
+  <main id="app-main" class="flex-1 w-full max-w-[860px] mx-auto px-4 pt-5 pb-24 md:pb-10">
+    <!-- Рендерится через JS -->
+  </main>
+
+  <!-- Нижняя панель навигации для мобильных -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0f1523]/95 backdrop-blur border-t border-slate-800/90 px-2 pb-[env(safe-area-inset-bottom)]" id="mobile-nav">
+    <div class="grid grid-cols-4 h-16">
+      <button data-tab="pte" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>ПТЭ</span>
+      </button>
+      <button data-tab="scenarios" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span>Аварийки</span>
+      </button>
+      <button data-tab="procedures" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span>Приёмка</span>
+      </button>
+      <button data-tab="base" class="nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+        <span>База</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Контейнер для тост-уведомлений (вместо alert) -->
+  <div id="toast-container" class="fixed top-16 right-4 left-4 md:left-auto md:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Модальное окно подтверждения (вместо confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#121929] border border-slate-700 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 id="confirm-title" class="text-base font-bold text-white mb-2">Подтверждение</h3>
+      <p id="confirm-text" class="text-sm text-slate-300 mb-5"></p>
+      <div class="flex gap-2.5 justify-end">
+        <button id="confirm-cancel" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Отмена</button>
+        <button id="confirm-ok" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-red-500 hover:bg-red-600 text-white transition">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // =========================================================================
+  // 1. ВСТРОЕННАЯ СТАРТОВАЯ БАЗА (ДЕМО)
+  // =========================================================================
+  const DEFAULT_SHEET_URL = 'https://docs.google.com/spreadsheets/d/137Zj2z5FfZ44agYvc-K_MSjLoPBO3SUjHegzy7arecs/edit';
+
+  const DEMO_TESTS = [
+    {
+      id: '1', category: 'ПТЭ: АЛС-АРС', ticket: '1',
+      question: 'Каким резервным средством сигнализации оснащаются линии метрополитена, на которых основным средством сигнализации является АЛС-АРС?',
+      opt_1: 'Автоматической блокировкой без защитных участков и без путевых автостопов',
+      opt_2: 'Автоматической блокировкой с защитными участками и путевыми автостопами',
+      opt_3: 'Электрожезловой системой и телефонными средствами связи',
+      opt_4: 'Полуавтоматической блокировкой с путевыми автостопами',
+      correct: 1,
+      explanation: 'На линиях с основной системой АЛС-АРС резервным средством сигнализации служит автоматическая блокировка без защитных участков и без путевых автостопов; светофоры АБ нормально выключены.'
+    },
+    {
+      id: '2', category: 'ПТЭ: АЛС-АРС', ticket: '1',
+      question: 'Какое время выдержки обязан сделать машинист после остановки на главном пути перегона при сигнальном показании АЛС-АРС «0» перед докладом ДЦХ?',
+      opt_1: '30 секунд',
+      opt_2: '15 секунд',
+      opt_3: 'Доложить немедленно без выдержки',
+      opt_4: '1 минуту',
+      correct: 1,
+      explanation: 'При появлении «0» на главном пути перегона или станции поезд останавливается; если в течение 30 секунд показание не сменилось на разрешающее, машинист докладывает ДЦХ.'
+    },
+    {
+      id: '3', category: 'ПТЭ: АЛС-АРС', ticket: '1',
+      question: 'Сколько рельсовых цепей разрешается проследовать с нажатой ПБ при показании «ОЧ» до перехода на резервный (дублирующий) комплект АЛС-АРС?',
+      opt_1: 'Не более 2 рельсовых цепей',
+      opt_2: 'Не более 1 рельсовой цепи',
+      opt_3: 'Не более 3 рельсовых цепей',
+      opt_4: 'До ближайшей станции',
+      correct: 1,
+      explanation: 'При «ОЧ» машинист останавливает поезд, докладывает ДЦХ с указанием номера знака «Граница рельсовой цепи» и следует не более 20 км/ч с ПБ не более двух РЦ; при отсутствии частоты далее — остановка и переход на резерв.'
+    },
+    {
+      id: '4', category: 'ПТЭ: АЛС-АРС', ticket: '1',
+      question: 'С какой максимальной скоростью следует поезд с неисправными основным и дублирующим комплектами АЛС-АРС при включённой АБ до высадки пассажиров и после высадки?',
+      opt_1: 'До станции не более 20 км/ч с ПБ; после высадки — не более 45 км/ч по перегонам и 35 км/ч по станциям',
+      opt_2: 'До станции не более 35 км/ч; после высадки — не более 60 км/ч по перегонам и 40 км/ч по станциям',
+      opt_3: 'До станции не более 15 км/ч; после высадки — не более 35 км/ч по перегонам и 20 км/ч по станциям',
+      opt_4: 'До станции не более 20 км/ч; после высадки — не более 40 км/ч по перегонам и 25 км/ч по станциям',
+      correct: 1,
+      explanation: 'После включения светофоров АБ и подтверждения свободности пути: до ближайшей станции не более 20 км/ч с нажатой ПБ, высадка пассажиров, далее по разрешающим показаниям АБ не более 45 км/ч по перегонам и 35 км/ч по станциям.'
+    },
+    {
+      id: '5', category: 'ПТЭ: АЛС-АРС', ticket: '1',
+      question: 'Что означает один синий сигнал полуавтоматического светофора для поезда с неисправными (отсутствующими) устройствами АЛС-АРС?',
+      opt_1: '«Стой! Запрещается проезжать сигнал. Требуется включение сигналов светофоров автоблокировки»',
+      opt_2: '«Разрешается движение со скоростью не более 20 км/ч до следующего светофора»',
+      opt_3: '«Разрешается производство маневров в границах станции»',
+      opt_4: '«Разрешается движение с установленной скоростью»',
+      correct: 1,
+      explanation: 'Один синий сигнал разрешает движение только по показаниям АЛС-АРС. Для поезда с неисправными или отсутствующими устройствами АЛС-АРС он является запрещающим и требует включения автоблокировки.'
+    },
+    {
+      id: '6', category: 'ПТЭ: Движение и манёвры', ticket: '2',
+      question: 'Через какое время невозможности приведения поезда в движение и устранения неисправности на перегоне назначается вспомогательный поезд?',
+      opt_1: 'В течение 5 минут',
+      opt_2: 'В течение 3 минут',
+      opt_3: 'В течение 10 минут',
+      opt_4: 'В течение 15 минут',
+      correct: 1,
+      explanation: 'При невозможности приведения поезда в движение и устранения неисправности в течение 5 минут приказом поездного диспетчера назначается вспомогательный подвижной состав.'
+    },
+    {
+      id: '7', category: 'ПТЭ: Движение и манёвры', ticket: '2',
+      question: 'С какой максимальной скоростью разрешается проследовать затопленный участок пути в тоннеле, если уровень воды ниже головки рельса?',
+      opt_1: 'Не более 35 км/ч (на наземном участке — не более 20 км/ч)',
+      opt_2: 'Не более 20 км/ч (на наземном участке — не более 15 км/ч)',
+      opt_3: 'Не более 10 км/ч на любых участках',
+      opt_4: 'Движение немедленно прекращается',
+      correct: 1,
+      explanation: 'При затоплении ниже УГР скорость в тоннеле не более 35 км/ч, на наземном участке — не более 20 км/ч. При затоплении до УГР и выше движение прекращается, а отправленный ранее поезд следует не более 10 км/ч.'
+    },
+    {
+      id: '8', category: 'ПТЭ: Движение и манёвры', ticket: '2',
+      question: 'С какой максимальной скоростью допускаются маневровые передвижения на занятый путь станции по пригласительному сигналу?',
+      opt_1: 'Не более 20 км/ч',
+      opt_2: 'Не более 15 км/ч',
+      opt_3: 'Не более 10 км/ч',
+      opt_4: 'Не более 5 км/ч',
+      correct: 1,
+      explanation: 'Маневровые передвижения на занятый путь станции допускаются с разрешения уполномоченного работника при включённом пригласительном сигнале со скоростью не более 20 км/ч.'
+    },
+    {
+      id: '9', category: 'ПТЭ: Движение и манёвры', ticket: '2',
+      question: 'С какой максимальной скоростью производятся маневровые передвижения на занятый парковый путь при управлении из головной кабины и не из головной кабины?',
+      opt_1: 'Не более 15 км/ч (не из головной кабины — не более 10 км/ч)',
+      opt_2: 'Не более 20 км/ч (не из головной кабины — не более 15 км/ч)',
+      opt_3: 'Не более 10 км/ч (не из головной кабины — не более 5 км/ч)',
+      opt_4: 'Не более 25 км/ч (не из головной кабины — не более 15 км/ч)',
+      correct: 1,
+      explanation: 'На занятый парковый или прочий путь маневры производятся со скоростью не более 15 км/ч, а при управлении не из головной кабины — не более 10 км/ч.'
+    },
+    {
+      id: '10', category: 'ПТЭ: Сигнализация', ticket: '3',
+      question: 'При какой видимости дневных сигналов на наземных путях в дневное время (туман, метель и др.) должны применяться ночные видимые сигналы?',
+      opt_1: 'Менее 200 м',
+      opt_2: 'Менее 100 м',
+      opt_3: 'Менее 300 м',
+      opt_4: 'Менее 50 м',
+      correct: 1,
+      explanation: 'На наземных путях ночные видимые сигналы применяются днём при тумане, метели и других неблагоприятных условиях, если видимость дневных сигналов составляет менее 200 м.'
+    },
+    {
+      id: '11', category: 'ПТЭ: Сигнализация', ticket: '3',
+      question: 'Каким сочетанием звуков подаётся сигнал «Общая тревога»?',
+      opt_1: 'Группами из одного длинного и трёх коротких звуков',
+      opt_2: 'Группами из одного длинного и двух коротких звуков',
+      opt_3: 'Группами из одного длинного и одного короткого звуков',
+      opt_4: 'Тремя короткими звуками',
+      correct: 1,
+      explanation: 'Сигнал «Общая тревога» подаётся группами из 1 длинного и 3 коротких звуков (препятствие, необходимость снятия напряжения, авария, потеря тормозного эффекта).'
+    },
+    {
+      id: '12', category: 'ПТЭ: Сигнализация', ticket: '3',
+      question: 'Каким сочетанием звуков подаётся сигнал «Пожарная тревога»?',
+      opt_1: 'Группами из одного длинного и двух коротких звуков',
+      opt_2: 'Группами из одного длинного и трёх коротких звуков',
+      opt_3: 'Двумя длинными и двумя короткими звуками',
+      opt_4: 'Непрерывным рядом коротких звуков в течение 2 минут',
+      correct: 1,
+      explanation: 'Сигнал «Пожарная тревога» подаётся группами из 1 длинного и 2 коротких звуков.'
+    }
+  ];
+
+  const DEMO_SCENARIOS = [
+    // 4_1
+    { scenario_id: '4_1', title: '4.1. Приведение кабины в нерабочее положение (от КР)', tag: 'кабина', step: 1, action: 'Доложить поездному диспетчеру о покидании кабины управления', explanation: 'Перед любыми действиями по покиданию кабины обязательно уведомляем ДЦХ.' },
+    { scenario_id: '4_1', title: '4.1. Приведение кабины в нерабочее положение (от КР)', tag: 'кабина', step: 2, action: 'Установить рукоятку КМ в положение «0» или тормозное положение', explanation: '' },
+    { scenario_id: '4_1', title: '4.1. Приведение кабины в нерабочее положение (от КР)', tag: 'кабина', step: 3, action: 'На ПМВ переключить пакетный переключатель «Стояночный тормоз» в положение «ВКЛ»', explanation: '' },
+    { scenario_id: '4_1', title: '4.1. Приведение кабины в нерабочее положение (от КР)', tag: 'кабина', step: 4, action: 'Установленным порядком проинформировать пассажиров о задержке отправления поезда', explanation: '' },
+    { scenario_id: '4_1', title: '4.1. Приведение кабины в нерабочее положение (от КР)', tag: 'кабина', step: 5, action: 'Проконтролировать по МФДУ включение стояночных тормозов на вагонах поезда (состава)', explanation: '' },
+    { scenario_id: '4_1', title: '4.1. Приведение кабины в нерабочее положение (от КР)', tag: 'кабина', step: 6, action: 'Нажать КТР на ПМО и проверить отсутствие свободности хода поезда (кроме случая утечки воздуха из ТМ)', explanation: 'Убеждаемся, что состав надёжно удержан стояночными тормозами.' },
+    { scenario_id: '4_1', title: '4.1. Приведение кабины в нерабочее положение (от КР)', tag: 'кабина', step: 7, action: 'Отжать КТР', explanation: '' },
+    { scenario_id: '4_1', title: '4.1. Приведение кабины в нерабочее положение (от КР)', tag: 'кабина', step: 8, action: 'Переключить КР в положение «0»', explanation: 'Завершающее действие в кабине перед экипировкой (жилет, БРУ, карта, фонарь, ЕРИС-М) и выходом.' },
+
+    // 4_2
+    { scenario_id: '4_2', title: '4.2. Приведение кабины в нерабочее положение (от КРУ)', tag: 'кабина', step: 1, action: 'Доложить поездному диспетчеру о покидании кабины управления', explanation: '' },
+    { scenario_id: '4_2', title: '4.2. Приведение кабины в нерабочее положение (от КРУ)', tag: 'кабина', step: 2, action: 'На ПМВ переключить пакетный переключатель «Стояночный тормоз» в положение «ВКЛ»', explanation: '' },
+    { scenario_id: '4_2', title: '4.2. Приведение кабины в нерабочее положение (от КРУ)', tag: 'кабина', step: 3, action: 'Установленным порядком проинформировать пассажиров о задержке отправления поезда (при их наличии)', explanation: '' },
+    { scenario_id: '4_2', title: '4.2. Приведение кабины в нерабочее положение (от КРУ)', tag: 'кабина', step: 4, action: 'Проконтролировать по МФДУ включение стояночных тормозов на вагонах поезда (состава)', explanation: '' },
+    { scenario_id: '4_2', title: '4.2. Приведение кабины в нерабочее положение (от КРУ)', tag: 'кабина', step: 5, action: 'Переключить рукоятку крана АРС в положение «РР» (закрыть кран РВТБ)', explanation: 'Ключевое отличие приведения кабины в нерабочее положение при управлении от КРУ.' },
+    { scenario_id: '4_2', title: '4.2. Приведение кабины в нерабочее положение (от КРУ)', tag: 'кабина', step: 6, action: 'Установленным порядком включить блокировку ВТБ', explanation: '' },
+    { scenario_id: '4_2', title: '4.2. Приведение кабины в нерабочее положение (от КРУ)', tag: 'кабина', step: 7, action: 'Проверить отсутствие свободности хода поезда (кроме случая утечки воздуха из ТМ)', explanation: '' },
+    { scenario_id: '4_2', title: '4.2. Приведение кабины в нерабочее положение (от КРУ)', tag: 'кабина', step: 8, action: 'Переключить «Блокиратор ВТБ» в «ВЫКЛ», отжать кнопку «Тормоз экстренный» и отжать КТР', explanation: '' },
+    { scenario_id: '4_2', title: '4.2. Приведение кабины в нерабочее положение (от КРУ)', tag: 'кабина', step: 9, action: 'Переключить КРУ в «0» и рукоятку крана АРС в положение «ШТ» (открыть кран РВТБ)', explanation: 'Не забываем вернуть кран АРС обратно в «ШТ».' },
+
+    // 5_1_1
+    { scenario_id: '5_1_1', title: '5.1.1. Заявка на снятие напряжения 825 В с контактного рельса', tag: 'напряжение', step: 1, action: 'Затребовать у поездного диспетчера снятие напряжения с КР, указав место остановки поезда (состава)', explanation: '' },
+    { scenario_id: '5_1_1', title: '5.1.1. Заявка на снятие напряжения 825 В с контактного рельса', tag: 'напряжение', step: 2, action: 'Получить от поездного диспетчера приказ о снятии напряжения с контактного рельса', explanation: '' },
+    { scenario_id: '5_1_1', title: '5.1.1. Заявка на снятие напряжения 825 В с контактного рельса', tag: 'напряжение', step: 3, action: 'Повторить ДЦХ принятый приказ о снятии напряжения и получить подтверждение, что он принят правильно и утверждён', explanation: '' },
+    { scenario_id: '5_1_1', title: '5.1.1. Заявка на снятие напряжения 825 В с контактного рельса', tag: 'напряжение', step: 4, action: 'По МФДУ проконтролировать наличие зелёной индикации о прижатии башмаков ТКПР на составе', explanation: 'Башмаки должны быть прижаты, чтобы корректно проверить отсутствие напряжения на составе.' },
+    { scenario_id: '5_1_1', title: '5.1.1. Заявка на снятие напряжения 825 В с контактного рельса', tag: 'напряжение', step: 5, action: 'Убедиться в отсутствии напряжения 825 В на составе по киловольтметру в кабине и показаниям МФДУ', explanation: '' },
+    { scenario_id: '5_1_1', title: '5.1.1. Заявка на снятие напряжения 825 В с контактного рельса', tag: 'напряжение', step: 6, action: 'Установленным порядком установить закоротку на контактный рельс', explanation: 'На двух фидерных зонах устанавливаются две закоротки (по одной на каждую зону).' },
+
+    // 6_1
+    { scenario_id: '6_1', title: '6.1. Переход на один комплект АТС', tag: 'арс', step: 1, action: 'Установить рукоятку КМ в положение «0» или тормозное положение', explanation: '' },
+    { scenario_id: '6_1', title: '6.1. Переход на один комплект АТС', tag: 'арс', step: 2, action: 'Доложить поездному диспетчеру о переходе на один комплект АТС', explanation: '' },
+    { scenario_id: '6_1', title: '6.1. Переход на один комплект АТС', tag: 'арс', step: 3, action: 'Переключить КР и КРУ в положение «0»', explanation: '' },
+    { scenario_id: '6_1', title: '6.1. Переход на один комплект АТС', tag: 'арс', step: 4, action: 'Переключить блокиратор «АТС» в положение, указанное на МФДУ (АТС-1 или АТС-2)', explanation: '' },
+    { scenario_id: '6_1', title: '6.1. Переход на один комплект АТС', tag: 'арс', step: 5, action: 'Переключить КР (или КРУ при резервном управлении) в положение «ВП»', explanation: '' },
+    { scenario_id: '6_1', title: '6.1. Переход на один комплект АТС', tag: 'арс', step: 6, action: 'Привести поезд в движение и проконтролировать по МФДУ зелёную индикацию одного квадрата АРС', explanation: 'Если поезд не пришёл в движение — поочерёдно пробуем АТС-1 и АТС-2.' },
+
+    // 7_1
+    { scenario_id: '7_1', title: '7.1. Отключение поездных устройств АЛС-АРС', tag: 'арс', step: 1, action: 'Установить рукоятку КМ в положение «0» или тормозное положение', explanation: '' },
+    { scenario_id: '7_1', title: '7.1. Отключение поездных устройств АЛС-АРС', tag: 'арс', step: 2, action: 'Доложить ДЦХ об отключении поездных устройств АЛС-АРС и переключить КР и КРУ в положение «0»', explanation: '' },
+    { scenario_id: '7_1', title: '7.1. Отключение поездных устройств АЛС-АРС', tag: 'арс', step: 3, action: 'Затребовать через поездного диспетчера включение светофоров автоблокировки', explanation: '' },
+    { scenario_id: '7_1', title: '7.1. Отключение поездных устройств АЛС-АРС', tag: 'арс', step: 4, action: 'Переключить блокиратор «АТС» в положение «УОС» и переключить КР (КРУ) в положение «ВП»', explanation: '' },
+    { scenario_id: '7_1', title: '7.1. Отключение поездных устройств АЛС-АРС', tag: 'арс', step: 5, action: 'Получить от ДЦХ подтверждение о включении АБ, свободности перегона и ближайшей станции; убедиться в разрешающем показании светофора', explanation: '' },
+    { scenario_id: '7_1', title: '7.1. Отключение поездных устройств АЛС-АРС', tag: 'арс', step: 6, action: 'Нажать ПБ, привести поезд в движение и следовать с пассажирами до ближайшей станции не более 20 км/ч', explanation: '' },
+    { scenario_id: '7_1', title: '7.1. Отключение поездных устройств АЛС-АРС', tag: 'арс', step: 7, action: 'После высадки пассажиров следовать по разрешающим показаниям АБ не более 45 км/ч по перегону и 35 км/ч по станциям', explanation: '' },
+
+    // 9_1
+    { scenario_id: '9_1', title: '9.1. Включение блокировки ВТБ', tag: 'тормоза', step: 1, action: 'Установить рукоятку КМ в положение «0» или тормозное положение и доложить ДЦХ о необходимости включения блокировки ВТБ', explanation: '' },
+    { scenario_id: '9_1', title: '9.1. Включение блокировки ВТБ', tag: 'тормоза', step: 2, action: 'Нажать на ПМО кнопку «Тормоз экстренный»', explanation: '' },
+    { scenario_id: '9_1', title: '9.1. Включение блокировки ВТБ', tag: 'тормоза', step: 3, action: 'Переключить КПРРКМ в положение «РУ»', explanation: 'При управлении от КРУ перед переключением блокиратора ВТБ нужно дополнительно затормозить состав краном машиниста.' },
+    { scenario_id: '9_1', title: '9.1. Включение блокировки ВТБ', tag: 'тормоза', step: 4, action: 'На ПМВ переключить пакетный переключатель «Блокировка ВТБ» в положение «ВТБ»', explanation: '' },
+    { scenario_id: '9_1', title: '9.1. Включение блокировки ВТБ', tag: 'тормоза', step: 5, action: 'На МФДУ в окне «Включить блокировку ВТБ?» нажать сенсорную кнопку «Да»', explanation: '' },
+    { scenario_id: '9_1', title: '9.1. Включение блокировки ВТБ', tag: 'тормоза', step: 6, action: 'На МФДУ в блоке «Ртц min, Ртц max» проверить отсутствие экстренного тормоза в ТЦ вагонов поезда', explanation: '' },
+    { scenario_id: '9_1', title: '9.1. Включение блокировки ВТБ', tag: 'тормоза', step: 7, action: 'Привести поезд в движение, на ближайшей станции высадить пассажиров и следовать во внеплановый отстой', explanation: 'Для экстренного торможения при включённой блокировке ВТБ переводить ручку КРМ в 7 положение.' }
+  ];
+
+  const DEMO_PROCEDURES = [
+    // 2_8_card
+    { scenario_id: '2_8_card', title: '2.8. Прохождение инициализации с картой машиниста', tag: 'приёмка', step: 1, action: 'Вставить карту машиниста в УКД и перевести КР в положение «ВП»', explanation: 'На МФДУ автоматически откроется вкладка «Режим депо».' },
+    { scenario_id: '2_8_card', title: '2.8. Прохождение инициализации с картой машиниста', tag: 'приёмка', step: 2, action: 'Проверить значение строки «Число вагонов в составе» и нажать сенсорную кнопку «Далее»', explanation: '' },
+    { scenario_id: '2_8_card', title: '2.8. Прохождение инициализации с картой машиниста', tag: 'приёмка', step: 3, action: 'После выхода МФДУ в штатный режим проконтролировать АРС 2/6, линию БКЛ, номера вагонов, АКБ, НМ/ТМ и отсутствие отказов', explanation: '' },
+
+    // 2_8_nocard
+    { scenario_id: '2_8_nocard', title: '2.8. Прохождение инициализации без карты машиниста', tag: 'приёмка', step: 1, action: 'Перевести КР в положение «ВП» и нажать на логотип «Московского метрополитена» на МФДУ', explanation: 'Откроется вкладка «Идентификация».' },
+    { scenario_id: '2_8_nocard', title: '2.8. Прохождение инициализации без карты машиниста', tag: 'приёмка', step: 2, action: 'Коснуться цифр «0000», на сенсорной клавиатуре ввести пароль «7777» и нажать «ОК»', explanation: '' },
+    { scenario_id: '2_8_nocard', title: '2.8. Прохождение инициализации без карты машиниста', tag: 'приёмка', step: 3, action: 'Во вкладке «Режим депо» проверить «Число вагонов в составе», нажать «Далее» и проконтролировать параметры состава', explanation: '' },
+
+    // 2_22
+    { scenario_id: '2_22', title: '2.22. Штатное приведение кабины в нерабочее положение', tag: 'кабина', step: 1, action: 'Установить рукоятку КМ в тормозное положение, перевести КР в «0» и отжать все кнопки на ПМО', explanation: '' },
+    { scenario_id: '2_22', title: '2.22. Штатное приведение кабины в нерабочее положение', tag: 'кабина', step: 2, action: 'Проверить давление в НМ (6,2–8,2), ТМ (5,0–5,2), ТЦ (≥2,3 / ≥3,4 для дисковых) и убедиться в отсутствии скатывания', explanation: '' },
+    { scenario_id: '2_22', title: '2.22. Штатное приведение кабины в нерабочее положение', tag: 'кабина', step: 3, action: 'Убедиться, что ручка КРМ во 2 положении, и произнести вслух: «РВ отключены, состав заторможен»', explanation: '' },
+    { scenario_id: '2_22', title: '2.22. Штатное приведение кабины в нерабочее положение', tag: 'кабина', step: 4, action: 'Отключить подогрев кресла, охладитель, освещение и кондиционер кабины; закрыть форточки и двери кабины', explanation: '' },
+
+    // 6_1
+    { scenario_id: '6_1', title: '6.1. Выезд из электродепо «Нижегородское» с подачей 825 В', tag: 'выезд', step: 1, action: 'Проверить на ЕРИС-М канал «ТЧ-21 Нижегородское»; не ранее чем за 10 мин оформить письменную и устную заявку на 825 В', explanation: 'После подачи заявки покидать кабину головного вагона запрещено.' },
+    { scenario_id: '6_1', title: '6.1. Выезд из электродепо «Нижегородское» с подачей 825 В', tag: 'выезд', step: 2, action: 'Открыть окно/дверь кабины, проконтролировать лампу «Сеть контактная»; после открытия светофора повторить показание и доложить ДСЦП', explanation: '' },
+    { scenario_id: '6_1', title: '6.1. Выезд из электродепо «Нижегородское» с подачей 825 В', tag: 'выезд', step: 3, action: 'После сигнала ДДЭ убедиться в отсоединении воздушного шланга, занять место, КР в «ВП», 2 канал радио, «Закрытие дверей», контроль ТП 3-го вагона', explanation: '' },
+    { scenario_id: '6_1', title: '6.1. Выезд из электродепо «Нижегородское» с подачей 825 В', tag: 'выезд', step: 4, action: 'Нажать ПБ (20 км/ч), подать один длинный, нажать КТР, тронуться не более 5 км/ч и остановиться ЭПТ (3-я уставка) у знака «Стоп»', explanation: 'У знака «Стоп» проверяется эффективность ЭПТ и снимается передвижной кабель («удочка»).' }
+  ];
+
+  // =========================================================================
+  // 2. ХРАНИЛИЩЕ И СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+  // =========================================================================
+  const LS_DB_KEY = 'metro_trainer_db_v1';
+  const LS_STATS_KEY = 'metro_trainer_stats_v1';
+
+  function loadDB() {
+    try {
+      const raw = localStorage.getItem(LS_DB_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.tests) && Array.isArray(parsed.scenarios) && Array.isArray(parsed.procedures)) {
+          return parsed;
+        }
+      }
+    } catch (e) { console.error('DB load error:', e); }
+    return {
+      tests: structuredClone(DEMO_TESTS),
+      scenarios: structuredClone(DEMO_SCENARIOS),
+      procedures: structuredClone(DEMO_PROCEDURES),
+      lastSync: null,
+      sheetUrl: DEFAULT_SHEET_URL,
+      isDemo: true
+    };
+  }
+
+  function saveDB() {
+    try {
+      localStorage.setItem(LS_DB_KEY, JSON.stringify(state.db));
+    } catch (e) {
+      showToast('Не удалось сохранить базу в память браузера', 'error');
+    }
+  }
+
+  function loadStats() {
+    try {
+      const raw = localStorage.getItem(LS_STATS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          pteAnswered: parsed.pteAnswered || {},
+          pteWrongIds: Array.isArray(parsed.pteWrongIds) ? parsed.pteWrongIds : [],
+          scenariosStatus: parsed.scenariosStatus || {},
+          proceduresStatus: parsed.proceduresStatus || {}
+        };
+      }
+    } catch (e) { console.error('Stats load error:', e); }
+    return { pteAnswered: {}, pteWrongIds: [], scenariosStatus: {}, proceduresStatus: {} };
+  }
+
+  function saveStats() {
+    try {
+      localStorage.setItem(LS_STATS_KEY, JSON.stringify(state.stats));
+    } catch (e) {}
+  }
+
+  const state = {
+    tab: 'pte', // 'pte' | 'scenarios' | 'procedures' | 'base'
+    db: loadDB(),
+    stats: loadStats(),
+    // Активная сессия ПТЭ
+    pteSession: null, // { title, mode, questions, idx, currentOptions, answered, chosenIdx, correctCount, wrongCount, finished }
+    // Фильтры списков сценариев
+    filters: {
+      scenarios: { search: '', tag: 'ALL' },
+      procedures: { search: '', tag: 'ALL' }
+    },
+    // Активная сессия пошагового сценария
+    stepSession: null // { section, scenarioId, title, tag, steps, stepIdx, currentOptions, answered, chosenOpt, mistakes, showDoneSteps, finished }
+  };
+
+  // =========================================================================
+  // 3. УТИЛИТЫ (ЭКРАНИРОВАНИЕ, ПЕРЕМЕШИВАНИЕ, ТОСТЫ, МОДАЛКА, CSV-ПАРСЕР)
+  // =========================================================================
+  function esc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function normText(s) {
+    return String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  function showToast(msg, type = 'info') {
+    const container = document.getElementById('toast-container');
+    const colors = {
+      success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200',
+      error: 'bg-red-950/95 border-red-500/60 text-red-200',
+      warning: 'bg-amber-950/95 border-amber-500/60 text-amber-200',
+      info: 'bg-slate-900/95 border-cyan-500/60 text-cyan-100'
+    };
+    const el = document.createElement('div');
+    el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-sm font-medium shadow-xl transition-all duration-300 ${colors[type] || colors.info}`;
+    el.textContent = msg;
+    container.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(-6px)';
+      setTimeout(() => el.remove(), 300);
+    }, 3200);
+  }
+
+  function showConfirm(title, text, onOk) {
+    const modal = document.getElementById('confirm-modal');
+    document.getElementById('confirm-title').textContent = title;
+    document.getElementById('confirm-text').textContent = text;
+    modal.classList.remove('hidden');
+
+    const cleanup = () => {
+      modal.classList.add('hidden');
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+    };
+    const okBtn = document.getElementById('confirm-ok');
+    const cancelBtn = document.getElementById('confirm-cancel');
+    okBtn.onclick = () => { cleanup(); onOk(); };
+    cancelBtn.onclick = cleanup;
+  }
+
+  /**
+   * Корректный RFC-4180 CSV-парсер:
+   * поддерживает кавычки, экранированные "" внутри ячеек, запятые и переносы строк внутри кавычек.
+   */
+  function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+    const clean = text.replace(/^\uFEFF/, ''); // убрать BOM
+
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      const next = clean[i + 1];
+
+      if (inQuotes) {
+        if (ch === '"' && next === '"') {
+          field += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          field += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ',') {
+          row.push(field.trim());
+          field = '';
+        } else if (ch === '\r' && next === '\n') {
+          row.push(field.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+          row = [];
+          field = '';
+          i++;
+        } else if (ch === '\n' || ch === '\r') {
+          row.push(field.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+          row = [];
+          field = '';
+        } else {
+          field += ch;
+        }
+      }
+    }
+    row.push(field.trim());
+    if (row.some(c => c !== '')) rows.push(row);
+    return rows;
+  }
+
+  function csvToTests(csvText) {
+    const rows = parseCSV(csvText);
+    if (rows.length < 2) return [];
+    const header = rows[0].map(h => h.toLowerCase().trim());
+    const idx = name => header.indexOf(name);
+    const iId = idx('id'), iCat = idx('category'), iTick = idx('ticket'), iQ = idx('question');
+    const i1 = idx('opt_1'), i2 = idx('opt_2'), i3 = idx('opt_3'), i4 = idx('opt_4');
+    const iCorr = idx('correct'), iExp = idx('explanation');
+
+    const out = [];
+    for (let r = 1; r < rows.length; r++) {
+      const c = rows[r];
+      const q = c[iQ >= 0 ? iQ : 3] || '';
+      const o1 = c[i1 >= 0 ? i1 : 4] || '';
+      const o2 = c[i2 >= 0 ? i2 : 5] || '';
+      if (!q || !o1 || !o2) continue;
+      const corr = parseInt(c[iCorr >= 0 ? iCorr : 8], 10);
+      out.push({
+        id: String(c[iId >= 0 ? iId : 0] || r),
+        category: c[iCat >= 0 ? iCat : 1] || 'ПТЭ',
+        ticket: c[iTick >= 0 ? iTick : 2] || '1',
+        question: q,
+        opt_1: o1,
+        opt_2: o2,
+        opt_3: c[i3 >= 0 ? i3 : 6] || '',
+        opt_4: c[i4 >= 0 ? i4 : 7] || '',
+        correct: (corr >= 1 && corr <= 4) ? corr : 1,
+        explanation: c[iExp >= 0 ? iExp : 9] || ''
+      });
+    }
+    return out;
+  }
+
+  function csvToSteps(csvText) {
+    const rows = parseCSV(csvText);
+    if (rows.length < 2) return [];
+    const header = rows[0].map(h => h.toLowerCase().trim());
+    const idx = name => header.indexOf(name);
+    const iSid = idx('scenario_id'), iTitle = idx('title'), iTag = idx('tag');
+    const iStep = idx('step'), iAct = idx('action'), iExp = idx('explanation');
+
+    const out = [];
+    for (let r = 1; r < rows.length; r++) {
+      const c = rows[r];
+      const sid = c[iSid >= 0 ? iSid : 0] || '';
+      const act = c[iAct >= 0 ? iAct : 4] || '';
+      if (!sid || !act) continue;
+      out.push({
+        scenario_id: sid,
+        title: c[iTitle >= 0 ? iTitle : 1] || sid,
+        tag: (c[iTag >= 0 ? iTag : 2] || 'общее').toLowerCase(),
+        step: parseInt(c[iStep >= 0 ? iStep : 3], 10) || (out.filter(x => x.scenario_id === sid).length + 1),
+        action: act,
+        explanation: c[iExp >= 0 ? iExp : 5] || ''
+      });
+    }
+    return out;
+  }
+
+  function extractSheetId(input) {
+    const trimmed = String(input || '').trim();
+    const match = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+    if (match) return match[1];
+    if (/^[a-zA-Z0-9-_]{20,}$/.test(trimmed)) return trimmed;
+    return null;
+  }
+
+  // Группировка плоского массива шагов в список сценариев
+  function groupScenarios(rows) {
+    const map = new Map();
+    for (const r of rows) {
+      if (!map.has(r.scenario_id)) {
+        map.set(r.scenario_id, {
+          id: r.scenario_id,
+          title: r.title,
+          tag: r.tag || 'общее',
+          steps: []
+        });
+      }
+      map.get(r.scenario_id).steps.push(r);
+    }
+    const list = Array.from(map.values());
+    for (const sc of list) {
+      sc.steps.sort((a, b) => a.step - b.step);
+    }
+    return list;
+  }
+
+  // =========================================================================
+  // 4. ДВИЖОК ПТЭ (ТЕСТЫ)
+  // =========================================================================
+  function startPteSession(questions, title, mode) {
+    if (!questions.length) {
+      showToast('Нет вопросов для запуска', 'warning');
+      return;
+    }
+    state.pteSession = {
+      title,
+      mode,
+      questions: shuffle(questions),
+      idx: 0,
+      currentOptions: [],
+      answered: false,
+      chosenIdx: -1,
+      correctCount: 0,
+      wrongCount: 0,
+      finished: false
+    };
+    preparePteQuestion();
+    render();
+  }
+
+  function preparePteQuestion() {
+    const s = state.pteSession;
+    const q = s.questions[s.idx];
+    const opts = [
+      { text: q.opt_1, isCorrect: q.correct === 1 },
+      { text: q.opt_2, isCorrect: q.correct === 2 },
+      { text: q.opt_3, isCorrect: q.correct === 3 },
+      { text: q.opt_4, isCorrect: q.correct === 4 }
+    ].filter(o => o.text && o.text.trim() !== '');
+    s.currentOptions = shuffle(opts);
+    s.answered = false;
+    s.chosenIdx = -1;
+  }
+
+  function answerPte(optIndex) {
+    const s = state.pteSession;
+    if (!s || s.answered || s.finished) return;
+    if (optIndex < 0 || optIndex >= s.currentOptions.length) return;
+
+    s.answered = true;
+    s.chosenIdx = optIndex;
+    const q = s.questions[s.idx];
+    const chosen = s.currentOptions[optIndex];
+
+    state.stats.pteAnswered[q.id] = chosen.isCorrect;
+    if (chosen.isCorrect) {
+      s.correctCount++;
+      // Убираем из работы над ошибками при верном ответе
+      state.stats.pteWrongIds = state.stats.pteWrongIds.filter(id => id !== q.id);
+    } else {
+      s.wrongCount++;
+      if (!state.stats.pteWrongIds.includes(q.id)) {
+        state.stats.pteWrongIds.push(q.id);
+      }
+    }
+    saveStats();
+    render();
+  }
+
+  function nextPte() {
+    const s = state.pteSession;
+    if (!s || !s.answered) return;
+    if (s.idx + 1 < s.questions.length) {
+      s.idx++;
+      preparePteQuestion();
+    } else {
+      s.finished = true;
+    }
+    render();
+  }
+
+  // =========================================================================
+  // 5. ПОШАГОВЫЙ ДВИЖОК (АВАРИЙКИ И ПРИЁМКА/ЛИНИЯ)
+  // =========================================================================
+  function startStepSession(section, scenarioId) {
+    const rows = section === 'scenarios' ? state.db.scenarios : state.db.procedures;
+    const grouped = groupScenarios(rows);
+    const sc = grouped.find(x => x.id === scenarioId);
+    if (!sc || !sc.steps.length) {
+      showToast('Сценарий не найден', 'error');
+      return;
+    }
+    state.stepSession = {
+      section,
+      scenarioId: sc.id,
+      title: sc.title,
+      tag: sc.tag,
+      steps: sc.steps,
+      stepIdx: 0,
+      currentOptions: [],
+      answered: false,
+      chosenOpt: null,
+      mistakes: [],
+      showDoneSteps: false,
+      finished: false
+    };
+    prepareStepOptions();
+    render();
+  }
+
+  /**
+   * Умная автоподстановка ложных вариантов (строго внутри своего раздела):
+   * 1) 1–2 ещё не пройденных шага из ЭТОГО ЖЕ сценария (тренировка порядка)
+   * 2) Оставшиеся 1–2 шага из ДРУГИХ сценариев того же раздела с тем же тегом
+   * 3) Если не хватает — из любых других сценариев того же раздела
+   * 4) Проверка уникальности текста
+   */
+  function prepareStepOptions() {
+    const s = state.stepSession;
+    const currentStep = s.steps[s.stepIdx];
+    const allRows = s.section === 'scenarios' ? state.db.scenarios : state.db.procedures;
+
+    const usedTexts = new Set([normText(currentStep.action)]);
+    const options = [{
+      text: currentStep.action,
+      isCorrect: true,
+      source: 'current',
+      step: currentStep.step,
+      scenarioTitle: s.title
+    }];
+
+    // 1. Будущие шаги из этого же сценария (1 или 2 шт.)
+    const futureSteps = shuffle(s.steps.slice(s.stepIdx + 1));
+    const maxSame = futureSteps.length >= 2 ? (Math.random() < 0.5 ? 2 : 1) : futureSteps.length;
+    for (const fs of futureSteps) {
+      if (options.length - 1 >= maxSame) break;
+      const nt = normText(fs.action);
+      if (!usedTexts.has(nt)) {
+        usedTexts.add(nt);
+        options.push({
+          text: fs.action,
+          isCorrect: false,
+          source: 'same_scenario',
+          step: fs.step,
+          scenarioTitle: s.title
+        });
+      }
+    }
+
+    // 2. Шаги из других сценариев с тем же тегом
+    const sameTagOther = shuffle(
+      allRows.filter(r => r.scenario_id !== s.scenarioId && r.tag === s.tag)
+    );
+    for (const r of sameTagOther) {
+      if (options.length >= 4) break;
+      const nt = normText(r.action);
+      if (!usedTexts.has(nt)) {
+        usedTexts.add(nt);
+        options.push({
+          text: r.action,
+          isCorrect: false,
+          source: 'other_scenario',
+          step: r.step,
+          scenarioTitle: r.title
+        });
+      }
+    }
+
+    // 3. Фолбэк: любые другие сценарии того же раздела
+    if (options.length < 4) {
+      const anyOther = shuffle(allRows.filter(r => r.scenario_id !== s.scenarioId));
+      for (const r of anyOther) {
+        if (options.length >= 4) break;
+        const nt = normText(r.action);
+        if (!usedTexts.has(nt)) {
+          usedTexts.add(nt);
+          options.push({
+            text: r.action,
+            isCorrect: false,
+            source: 'other_scenario',
+            step: r.step,
+            scenarioTitle: r.title
+          });
+        }
+      }
+    }
+
+    s.currentOptions = shuffle(options);
+    s.answered = false;
+    s.chosenOpt = null;
+  }
+
+  function answerStep(optIndex) {
+    const s = state.stepSession;
+    if (!s || s.answered || s.finished) return;
+    if (optIndex < 0 || optIndex >= s.currentOptions.length) return;
+
+    const chosen = s.currentOptions[optIndex];
+    const currentStep = s.steps[s.stepIdx];
+    s.answered = true;
+    s.chosenOpt = chosen;
+
+    if (!chosen.isCorrect) {
+      s.mistakes.push({
+        stepNum: currentStep.step,
+        chosenText: chosen.text,
+        correctText: currentStep.action,
+        reason: chosen.source === 'same_scenario'
+          ? `Рано! Это действие выполняется на шаге №${chosen.step}.`
+          : `Это действие из сценария «${chosen.scenarioTitle}».`
+      });
+    }
+    render();
+  }
+
+  function nextStep() {
+    const s = state.stepSession;
+    if (!s || !s.answered) return;
+    if (s.stepIdx + 1 < s.steps.length) {
+      s.stepIdx++;
+      prepareStepOptions();
+    } else {
+      s.finished = true;
+      const statusMap = s.section === 'scenarios' ? state.stats.scenariosStatus : state.stats.proceduresStatus;
+      statusMap[s.scenarioId] = s.mistakes.length === 0 ? 'perfect' : 'errors';
+      saveStats();
+    }
+    render();
+  }
+
+  // =========================================================================
+  // 6. СИНХРОНИЗАЦИЯ С GOOGLE ТАБЛИЦЕЙ И ИМПОРТ CSV
+  // =========================================================================
+  async function syncFromGoogleSheets(urlInput) {
+    const sheetId = extractSheetId(urlInput);
+    if (!sheetId) {
+      showToast('Некорректная ссылка или ID Google Таблицы', 'error');
+      return;
+    }
+
+    const btn = document.getElementById('sync-btn');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="animate-pulse">Загрузка листов...</span>';
+    }
+
+    try {
+      const fetchSheet = async (name) => {
+        const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Ошибка загрузки листа ${name} (${res.status})`);
+        return await res.text();
+      };
+
+      const [testsCsv, scenCsv, procCsv] = await Promise.all([
+        fetchSheet('Tests'),
+        fetchSheet('Scenarios'),
+        fetchSheet('Procedures')
+      ]);
+
+      const tests = csvToTests(testsCsv);
+      const scenarios = csvToSteps(scenCsv);
+      const procedures = csvToSteps(procCsv);
+
+      if (!tests.length && !scenarios.length && !procedures.length) {
+        throw new Error('Листы пусты или доступ к таблице закрыт');
+      }
+
+      if (tests.length) state.db.tests = tests;
+      if (scenarios.length) state.db.scenarios = scenarios;
+      if (procedures.length) state.db.procedures = procedures;
+      state.db.lastSync = new Date().toLocaleString('ru-RU');
+      state.db.sheetUrl = urlInput.trim();
+      state.db.isDemo = false;
+      saveDB();
+
+      showToast(`База обновлена: ПТЭ (${tests.length}), Аварийки (${groupScenarios(scenarios).length}), Приёмка (${groupScenarios(procedures).length})`, 'success');
+      render();
+    } catch (err) {
+      console.error(err);
+      showToast('Не удалось загрузить таблицу. Проверьте доступ «Все, у кого есть ссылка → Читатель».', 'error');
+      render();
+    }
+  }
+
+  function handleLocalCsvImport(type, file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const text = e.target.result;
+        if (type === 'tests') {
+          const parsed = csvToTests(text);
+          if (!parsed.length) throw new Error('Пустой файл Tests');
+          state.db.tests = parsed;
+          showToast(`Загружено вопросов ПТЭ: ${parsed.length}`, 'success');
+        } else if (type === 'scenarios') {
+          const parsed = csvToSteps(text);
+          if (!parsed.length) throw new Error('Пустой файл Scenarios');
+          state.db.scenarios = parsed;
+          showToast(`Загружено авариек: ${groupScenarios(parsed).length}`, 'success');
+        } else if (type === 'procedures') {
+          const parsed = csvToSteps(text);
+          if (!parsed.length) throw new Error('Пустой файл Procedures');
+          state.db.procedures = parsed;
+          showToast(`Загружено регламентов: ${groupScenarios(parsed).length}`, 'success');
+        }
+        state.db.lastSync = new Date().toLocaleString('ru-RU') + ' (CSV)';
+        state.db.isDemo = false;
+        saveDB();
+        render();
+      } catch (err) {
+        showToast('Ошибка разбора CSV-файла', 'error');
+      }
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  // =========================================================================
+  // 7. РЕНДЕРИНГ ИНТЕРФЕЙСА
+  // =========================================================================
+  function updateNavStyles() {
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      const active = btn.dataset.tab === state.tab;
+      if (btn.closest('#desktop-nav')) {
+        btn.className = `nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-colors ${
+          active ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30' : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/70'
+        }`;
+      } else {
+        btn.className = `nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${
+          active ? 'text-cyan-400' : 'text-slate-400'
+        }`;
+      }
+    });
+  }
+
+  function render() {
+    updateNavStyles();
+    const main = document.getElementById('app-main');
+
+    if (state.tab === 'pte') {
+      main.innerHTML = state.pteSession ? renderPteRunner() : renderPteMenu();
+    } else if (state.tab === 'scenarios' || state.tab === 'procedures') {
+      if (state.stepSession && state.stepSession.section === state.tab) {
+        main.innerHTML = renderStepRunner();
+      } else {
+        main.innerHTML = renderStepList(state.tab);
+      }
+    } else if (state.tab === 'base') {
+      main.innerHTML = renderBaseTab();
+    }
+
+    bindEvents();
+  }
+
+  // --- Вкладка ПТЭ: Меню ---
+  function renderPteMenu() {
+    const tests = state.db.tests;
+    const wrongCount = state.stats.pteWrongIds.filter(id => tests.some(t => t.id === id)).length;
+
+    // Группировка по категориям
+    const catMap = new Map();
+    for (const t of tests) {
+      if (!catMap.has(t.category)) catMap.set(t.category, []);
+      catMap.get(t.category).push(t);
+    }
+
+    let catsHtml = '';
+    for (const [cat, list] of catMap.entries()) {
+      const solved = list.filter(q => state.stats.pteAnswered[q.id] === true).length;
+      const pct = Math.round((solved / list.length) * 100);
+      catsHtml += `
+        <button data-pte-cat="${esc(cat)}" class="w-full text-left bg-[#121929] hover:bg-[#172136] border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-4 transition group">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="font-semibold text-slate-100 group-hover:text-cyan-300 transition">${esc(cat)}</span>
+            <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-800 text-slate-300 shrink-0">${list.length} вопр.</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-cyan-500 to-emerald-400 rounded-full transition-all" style="width:${pct}%"></div>
+          </div>
+          <div class="mt-1.5 flex justify-between text-[11px] text-slate-400">
+            <span>Верно: ${solved} из ${list.length}</span>
+            <span>${pct}%</span>
+          </div>
+        </button>
+      `;
+    }
+
+    return `
+      <div class="space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-xl font-bold text-white">Тесты по ПТЭ</h1>
+            <p class="text-xs text-slate-400 mt-0.5">Всего в базе: ${tests.length} вопросов</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="btn-pte-exam" class="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-br from-cyan-500/20 to-cyan-600/10 border border-cyan-500/40 hover:border-cyan-400 text-left transition">
+            <div>
+              <div class="font-bold text-cyan-300">Экзамен (${Math.min(20, tests.length)} случайных)</div>
+              <div class="text-xs text-slate-300 mt-0.5">Случайная выборка по всем разделам</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center text-cyan-300 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </div>
+          </button>
+
+          <button id="btn-pte-mistakes" ${wrongCount === 0 ? 'disabled' : ''} class="flex items-center justify-between p-4 rounded-2xl border text-left transition ${
+            wrongCount > 0
+              ? 'bg-red-500/10 border-red-500/40 hover:border-red-400 cursor-pointer'
+              : 'bg-slate-900/60 border-slate-800 opacity-50 cursor-not-allowed'
+          }">
+            <div>
+              <div class="font-bold ${wrongCount > 0 ? 'text-red-300' : 'text-slate-400'}">Работа над ошибками</div>
+              <div class="text-xs text-slate-400 mt-0.5">${wrongCount > 0 ? `Осталось исправить: ${wrongCount}` : 'Ошибок пока нет'}</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl ${wrongCount > 0 ? 'bg-red-500/20 text-red-300' : 'bg-slate-800 text-slate-500'} flex items-center justify-center font-bold text-sm shrink-0">
+              ${wrongCount}
+            </div>
+          </button>
+        </div>
+
+        <div class="space-y-2.5">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 px-1">Категории ПТЭ</h2>
+          ${catsHtml || '<div class="text-sm text-slate-400 p-4 bg-[#121929] rounded-2xl">Нет загруженных вопросов.</div>'}
+        </div>
+      </div>
+    `;
+  }
+
+  // --- Вкладка ПТЭ: Прохождение ---
+  function renderPteRunner() {
+    const s = state.pteSession;
+    if (s.finished) {
+      const total = s.questions.length;
+      const pct = Math.round((s.correctCount / total) * 100);
+      const passed = pct >= 85;
+      return `
+        <div class="bg-[#121929] border border-slate-800 rounded-2xl p-6 text-center space-y-5">
+          <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center ${passed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">
+            <span class="text-2xl font-extrabold">${pct}%</span>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-white">${esc(s.title)}</h2>
+            <p class="text-sm text-slate-400 mt-1">${passed ? 'Отличный результат!' : 'Рекомендуется повторить ошибки.'}</p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto">
+            <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3">
+              <div class="text-xs text-emerald-300">Верно</div>
+              <div class="text-2xl font-bold text-emerald-400">${s.correctCount}</div>
+            </div>
+            <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-3">
+              <div class="text-xs text-red-300">Ошибок</div>
+              <div class="text-2xl font-bold text-red-400">${s.wrongCount}</div>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
+            <button id="btn-pte-restart" class="px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition">Пройти ещё раз</button>
+            <button id="btn-pte-exit" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm transition">К списку категорий</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const q = s.questions[s.idx];
+    const pct = Math.round(((s.idx + (s.answered ? 1 : 0)) / s.questions.length) * 100);
+
+    const optsHtml = s.currentOptions.map((o, i) => {
+      let cls = 'bg-[#121929] border-slate-700/80 hover:border-cyan-500/60 hover:bg-[#172136] text-slate-100';
+      if (s.answered) {
+        if (o.isCorrect) {
+          cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-200';
+        } else if (i === s.chosenIdx && !o.isCorrect) {
+          cls = 'bg-red-500/15 border-red-500 text-red-200';
+        } else {
+          cls = 'bg-[#121929]/60 border-slate-800 text-slate-500';
+        }
+      }
+      return `
+        <button data-pte-opt="${i}" ${s.answered ? 'disabled' : ''} class="w-full text-left p-4 rounded-xl border transition flex items-start gap-3 ${cls}">
+          <span class="w-6 h-6 rounded-md bg-slate-800/90 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 text-slate-300">${i + 1}</span>
+          <span class="text-sm sm:text-[15px] leading-snug">${esc(o.text)}</span>
+        </button>
+      `;
+    }).join('');
+
+    let feedbackHtml = '';
+    if (s.answered) {
+      const isOk = s.currentOptions[s.chosenIdx]?.isCorrect;
+      feedbackHtml = `
+        <div class="rounded-2xl p-4 border ${isOk ? 'bg-emerald-950/50 border-emerald-500/40' : 'bg-red-950/50 border-red-500/40'} space-y-2">
+          <div class="font-bold text-sm ${isOk ? 'text-emerald-400' : 'text-red-400'}">
+            ${isOk ? 'Верно!' : 'Неверно'}
+          </div>
+          ${q.explanation ? `<p class="text-sm text-slate-200 leading-relaxed">${esc(q.explanation)}</p>` : ''}
+        </div>
+        <button id="btn-pte-next" class="w-full py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-cyan-500/20">
+          ${s.idx + 1 < s.questions.length ? 'Далее (Enter)' : 'Завершить тест (Enter)'}
+        </button>
+      `;
+    }
+
+    return `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-pte-exit" class="text-xs font-medium text-slate-400 hover:text-white flex items-center gap-1 py-1">
+            ← Назад
+          </button>
+          <span class="text-xs font-semibold text-cyan-400 truncate">${esc(s.title)}</span>
+          <span class="text-xs font-medium text-slate-400 shrink-0">${s.idx + 1} / ${s.questions.length}</span>
+        </div>
+
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div class="h-full bg-cyan-400 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+        </div>
+
+        <div class="bg-[#121929] border border-slate-800 rounded-2xl p-5">
+          <div class="text-[11px] font-medium text-cyan-400/80 mb-2">${esc(q.category)}</div>
+          <h2 class="text-base sm:text-lg font-semibold text-white leading-snug">${esc(q.question)}</h2>
+        </div>
+
+        <div class="space-y-2.5">${optsHtml}</div>
+        ${feedbackHtml}
+      </div>
+    `;
+  }
+
+  // --- Вкладки Аварийки / Приёмка: Список ---
+  function renderStepList(section) {
+    const isScen = section === 'scenarios';
+    const rows = isScen ? state.db.scenarios : state.db.procedures;
+    const statusMap = isScen ? state.stats.scenariosStatus : state.stats.proceduresStatus;
+    const filter = state.filters[section];
+    const allGrouped = groupScenarios(rows);
+
+    const tags = ['ALL', ...Array.from(new Set(allGrouped.map(x => x.tag)))];
+
+    const filtered = allGrouped.filter(sc => {
+      const matchTag = filter.tag === 'ALL' || sc.tag === filter.tag;
+      const matchSearch = !filter.search || sc.title.toLowerCase().includes(filter.search.toLowerCase());
+      return matchTag && matchSearch;
+    });
+
+    const chipsHtml = tags.map(t => {
+      const active = filter.tag === t;
+      return `
+        <button data-tag-filter="${esc(t)}" class="px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition ${
+          active ? 'bg-cyan-500 text-slate-950 border-cyan-400 font-semibold' : 'bg-[#121929] text-slate-300 border-slate-800 hover:border-slate-600'
+        }">
+          ${t === 'ALL' ? 'Все' : '#' + esc(t)}
+        </button>
+      `;
+    }).join('');
+
+    const cardsHtml = filtered.map(sc => {
+      const st = statusMap[sc.id];
+      let badge = '';
+      if (st === 'perfect') {
+        badge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Без ошибок</span>';
+      } else if (st === 'errors') {
+        badge = '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">Были ошибки</span>';
+      }
+      return `
+        <button data-start-step="${esc(sc.id)}" class="w-full text-left bg-[#121929] hover:bg-[#172136] border border-slate-800 hover:border-cyan-500/40 rounded-2xl p-4 transition group">
+          <div class="flex items-start justify-between gap-3">
+            <div class="font-semibold text-sm sm:text-[15px] text-slate-100 group-hover:text-cyan-300 transition leading-snug">${esc(sc.title)}</div>
+            <span class="text-xs text-slate-400 shrink-0">${sc.steps.length} ш.</span>
+          </div>
+          <div class="mt-2.5 flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800/90 text-cyan-300/90">#${esc(sc.tag)}</span>
+            ${badge}
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    return `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <h1 class="text-xl font-bold text-white">${isScen ? 'Аварийные ситуации' : 'Приёмка / Линия'}</h1>
+            <p class="text-xs text-slate-400 mt-0.5">Пошаговый тренажёр · Сценариев: ${allGrouped.length}</p>
+          </div>
+          <button id="btn-random-step" class="px-3.5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold transition shrink-0">
+            Случайный
+          </button>
+        </div>
+
+        <input id="step-search" type="search" value="${esc(filter.search)}" placeholder="Поиск по названию..." class="w-full px-4 py-3 rounded-xl bg-[#121929] border border-slate-800 focus:border-cyan-500 focus:outline-none text-sm text-white placeholder-slate-500" />
+
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${chipsHtml}</div>
+
+        <div class="space-y-2.5">
+          ${cardsHtml || '<div class="text-sm text-slate-400 p-5 text-center bg-[#121929] rounded-2xl border border-slate-800">Ничего не найдено</div>'}
+        </div>
+      </div>
+    `;
+  }
+
+  // --- Вкладки Аварийки / Приёмка: Прохождение ---
+  function renderStepRunner() {
+    const s = state.stepSession;
+    const total = s.steps.length;
+
+    if (s.finished) {
+      const perfect = s.mistakes.length === 0;
+      const mistakesHtml = s.mistakes.map(m => `
+        <div class="bg-[#0d1320] border border-red-500/30 rounded-xl p-3.5 text-left space-y-1.5">
+          <div class="text-xs font-bold text-red-400">Шаг №${m.stepNum} · ${esc(m.reason)}</div>
+          <div class="text-xs text-slate-400"><span class="text-red-300">Выбрано:</span> ${esc(m.chosenText)}</div>
+          <div class="text-xs text-slate-200"><span class="text-emerald-400">Нужно:</span> ${esc(m.correctText)}</div>
+        </div>
+      `).join('');
+
+      return `
+        <div class="bg-[#121929] border border-slate-800 rounded-2xl p-6 text-center space-y-5">
+          <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center ${perfect ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              ${perfect
+                ? '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>'
+                : '<path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>'}
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-bold text-white">${esc(s.title)}</h2>
+            <p class="text-sm mt-1 ${perfect ? 'text-emerald-400' : 'text-amber-300'}">
+              ${perfect ? `Все ${total} шагов пройдены без единой ошибки!` : `Пройдено шагов: ${total}, допущено ошибок: ${s.mistakes.length}`}
+            </p>
+          </div>
+          ${mistakesHtml ? `<div class="space-y-2.5 pt-1"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 text-left">Разбор ошибок</div>${mistakesHtml}</div>` : ''}
+          <div class="flex flex-col sm:flex-row gap-2.5 justify-center pt-2">
+            <button id="btn-step-restart" class="px-5 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition">Пройти ещё раз</button>
+            <button id="btn-step-exit" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm transition">К списку</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const currentStep = s.steps[s.stepIdx];
+    const pct = Math.round(((s.stepIdx + (s.answered ? 1 : 0)) / total) * 100);
+    const doneSteps = s.steps.slice(0, s.stepIdx);
+
+    let doneHtml = '';
+    if (doneSteps.length > 0) {
+      doneHtml = `
+        <div class="bg-[#121929]/80 border border-slate-800 rounded-xl overflow-hidden">
+          <button id="btn-toggle-done" class="w-full px-4 py-2.5 flex items-center justify-between text-xs font-medium text-slate-300 hover:bg-slate-800/50 transition">
+            <span>Выполненные шаги (${doneSteps.length})</span>
+            <span>${s.showDoneSteps ? '▲ Скрыть' : '▼ Показать'}</span>
+          </button>
+          ${s.showDoneSteps ? `
+            <div class="px-4 pb-3 pt-1 space-y-1.5 border-t border-slate-800/80">
+              ${doneSteps.map(ds => `
+                <div class="text-xs text-slate-400 flex gap-2">
+                  <span class="text-emerald-400 font-bold shrink-0">${ds.step}.</span>
+                  <span>${esc(ds.action)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    const optsHtml = s.currentOptions.map((o, i) => {
+      let cls = 'bg-[#121929] border-slate-700/80 hover:border-cyan-500/60 hover:bg-[#172136] text-slate-100';
+      if (s.answered) {
+        if (o.isCorrect) {
+          cls = 'bg-emerald-500/15 border-emerald-500 text-emerald-200';
+        } else if (s.chosenOpt === o && !o.isCorrect) {
+          cls = 'bg-red-500/15 border-red-500 text-red-200';
+        } else {
+          cls = 'bg-[#121929]/60 border-slate-800 text-slate-500';
+        }
+      }
+      return `
+        <button data-step-opt="${i}" ${s.answered ? 'disabled' : ''} class="w-full text-left p-4 rounded-xl border transition flex items-start gap-3 ${cls}">
+          <span class="w-6 h-6 rounded-md bg-slate-800/90 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 text-slate-300">${i + 1}</span>
+          <span class="text-sm sm:text-[15px] leading-snug">${esc(o.text)}</span>
+        </button>
+      `;
+    }).join('');
+
+    let feedbackHtml = '';
+    if (s.answered) {
+      const ok = s.chosenOpt.isCorrect;
+      let msg = '';
+      if (ok) {
+        msg = 'Верно! Правильная последовательность.';
+      } else if (s.chosenOpt.source === 'same_scenario') {
+        msg = `Рано! Это действие выполняется на шаге №${s.chosenOpt.step}. Сейчас нужно: ${currentStep.action}`;
+      } else {
+        msg = `Неверно! Это действие из сценария «${s.chosenOpt.scenarioTitle}». Сейчас нужно: ${currentStep.action}`;
+      }
+
+      feedbackHtml = `
+        <div class="rounded-2xl p-4 border ${ok ? 'bg-emerald-950/50 border-emerald-500/40' : 'bg-red-950/50 border-red-500/40'} space-y-2">
+          <div class="font-bold text-sm ${ok ? 'text-emerald-400' : 'text-red-400'}">${esc(msg)}</div>
+          ${currentStep.explanation ? `<p class="text-sm text-slate-200 leading-relaxed">${esc(currentStep.explanation)}</p>` : ''}
+        </div>
+        <button id="btn-step-next" class="w-full py-3.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-cyan-500/20">
+          ${s.stepIdx + 1 < total ? 'Следующий шаг (Enter)' : 'Показать итог (Enter)'}
+        </button>
+      `;
+    }
+
+    return `
+      <div class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <button id="btn-step-exit" class="text-xs font-medium text-slate-400 hover:text-white py-1">← К списку</button>
+          <span class="text-xs font-semibold text-cyan-400 shrink-0">Шаг ${s.stepIdx + 1} из ${total}</span>
+        </div>
+
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div class="h-full bg-cyan-400 rounded-full transition-all duration-300" style="width:${pct}%"></div>
+        </div>
+
+        <div class="bg-[#121929] border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <div class="text-[11px] font-medium text-cyan-400/80 mb-1">#${esc(s.tag)}</div>
+          <h2 class="text-base sm:text-lg font-bold text-white leading-snug">${esc(s.title)}</h2>
+          <p class="text-xs text-slate-400 mt-2">Ваше следующее действие?</p>
+        </div>
+
+        ${doneHtml}
+        <div class="space-y-2.5">${optsHtml}</div>
+        ${feedbackHtml}
+      </div>
+    `;
+  }
+
+  // --- Вкладка База ---
+  function renderBaseTab() {
+    const pteTotal = state.db.tests.length;
+    const pteSolved = Object.values(state.stats.pteAnswered).filter(Boolean).length;
+    const pteWrong = state.stats.pteWrongIds.length;
+    const scenTotal = groupScenarios(state.db.scenarios).length;
+    const scenDone = Object.keys(state.stats.scenariosStatus).length;
+    const procTotal = groupScenarios(state.db.procedures).length;
+    const procDone = Object.keys(state.stats.proceduresStatus).length;
+
+    return `
+      <div class="space-y-5">
+        <div>
+          <h1 class="text-xl font-bold text-white">База и статистика</h1>
+          <p class="text-xs text-slate-400 mt-0.5">
+            ${state.db.isDemo ? 'Активна встроенная демо-база' : `Последнее обновление: ${esc(state.db.lastSync)}`}
+          </p>
+        </div>
+
+        <!-- Статистика -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-[#121929] border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-[11px] text-slate-400">ПТЭ верно</div>
+            <div class="text-xl font-bold text-cyan-400 mt-1">${pteSolved} <span class="text-xs text-slate-500 font-normal">/ ${pteTotal}</span></div>
+          </div>
+          <div class="bg-[#121929] border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-[11px] text-slate-400">Ошибок ПТЭ</div>
+            <div class="text-xl font-bold ${pteWrong ? 'text-red-400' : 'text-emerald-400'} mt-1">${pteWrong}</div>
+          </div>
+          <div class="bg-[#121929] border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-[11px] text-slate-400">Аварийки</div>
+            <div class="text-xl font-bold text-cyan-400 mt-1">${scenDone} <span class="text-xs text-slate-500 font-normal">/ ${scenTotal}</span></div>
+          </div>
+          <div class="bg-[#121929] border border-slate-800 rounded-2xl p-3.5">
+            <div class="text-[11px] text-slate-400">Приёмка/Линия</div>
+            <div class="text-xl font-bold text-cyan-400 mt-1">${procDone} <span class="text-xs text-slate-500 font-normal">/ ${procTotal}</span></div>
+          </div>
+        </div>
+
+        <!-- Синхронизация с Google Таблицей -->
+        <div class="bg-[#121929] border border-slate-800 rounded-2xl p-5 space-y-3.5">
+          <h2 class="text-sm font-bold text-white">Обновление из Google Таблицы</h2>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Вставьте ссылку на Google Таблицу (или её ID). Для загрузки откройте в таблице:
+            <span class="text-cyan-300">Настройки доступа → Все, у кого есть ссылка → Читатель</span>.
+            Листы должны называться <code class="text-slate-200">Tests</code>, <code class="text-slate-200">Scenarios</code>, <code class="text-slate-200">Procedures</code>.
+          </p>
+          <input id="sheet-url-input" type="text" value="${esc(state.db.sheetUrl || DEFAULT_SHEET_URL)}" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-3.5 py-3 rounded-xl bg-[#090d16] border border-slate-700 focus:border-cyan-500 focus:outline-none text-xs sm:text-sm text-slate-100" />
+          <button id="sync-btn" class="w-full py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-cyan-500/20">
+            Обновить базу из Google Таблицы
+          </button>
+        </div>
+
+        <!-- Локальный импорт CSV -->
+        <div class="bg-[#121929] border border-slate-800 rounded-2xl p-5 space-y-3">
+          <h2 class="text-sm font-bold text-white">Резервный импорт локальных CSV</h2>
+          <p class="text-xs text-slate-400">Если нет интернета или доступ к таблице закрыт, загрузите экспортированные .csv файлы напрямую с устройства.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <label class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">
+              <span>Загрузить Tests.csv</span>
+              <input type="file" accept=".csv,text/csv" data-csv-import="tests" class="hidden" />
+            </label>
+            <label class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">
+              <span>Загрузить Scenarios.csv</span>
+              <input type="file" accept=".csv,text/csv" data-csv-import="scenarios" class="hidden" />
+            </label>
+            <label class="cursor-pointer flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition">
+              <span>Загрузить Procedures.csv</span>
+              <input type="file" accept=".csv,text/csv" data-csv-import="procedures" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Сброс -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button id="btn-reset-stats" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-red-950/40 border border-slate-800 hover:border-red-500/40 text-xs font-semibold text-red-300 transition">
+            Сбросить статистику
+          </button>
+          <button id="btn-reset-demo" class="py-3 px-4 rounded-xl bg-slate-900 hover:bg-amber-950/40 border border-slate-800 hover:border-amber-500/40 text-xs font-semibold text-amber-300 transition">
+            Вернуть встроенную демо-базу
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // =========================================================================
+  // 8. ОБРАБОТЧИКИ СОБЫТИЙ И ГОРЯЧИЕ КЛАВИШИ
+  // =========================================================================
+  function bindEvents() {
+    // ПТЭ меню
+    const examBtn = document.getElementById('btn-pte-exam');
+    if (examBtn) {
+      examBtn.onclick = () => {
+        const sample = shuffle(state.db.tests).slice(0, 20);
+        startPteSession(sample, 'Экзамен ПТЭ', 'exam');
+      };
+    }
+
+    const mistBtn = document.getElementById('btn-pte-mistakes');
+    if (mistBtn) {
+      mistBtn.onclick = () => {
+        const qs = state.db.tests.filter(t => state.stats.pteWrongIds.includes(t.id));
+        startPteSession(qs, 'Работа над ошибками', 'mistakes');
+      };
+    }
+
+    document.querySelectorAll('[data-pte-cat]').forEach(btn => {
+      btn.onclick = () => {
+        const cat = btn.dataset.pteCat;
+        const qs = state.db.tests.filter(t => t.category === cat);
+        startPteSession(qs, cat, 'category');
+      };
+    });
+
+    // ПТЭ прохождение
+    document.querySelectorAll('[data-pte-opt]').forEach(btn => {
+      btn.onclick = () => answerPte(parseInt(btn.dataset.pteOpt, 10));
+    });
+    const pteNext = document.getElementById('btn-pte-next');
+    if (pteNext) pteNext.onclick = nextPte;
+    const pteExit = document.getElementById('btn-pte-exit');
+    if (pteExit) pteExit.onclick = () => { state.pteSession = null; render(); };
+    const pteRestart = document.getElementById('btn-pte-restart');
+    if (pteRestart) {
+      pteRestart.onclick = () => {
+        const s = state.pteSession;
+        startPteSession(s.questions, s.title, s.mode);
+      };
+    }
+
+    // Пошаговые списки
+    const searchEl = document.getElementById('step-search');
+    if (searchEl) {
+      searchEl.oninput = (e) => {
+        state.filters[state.tab].search = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const el = document.getElementById('step-search');
+        if (el) { el.focus(); el.setSelectionRange(pos, pos); }
+      };
+    }
+
+    document.querySelectorAll('[data-tag-filter]').forEach(btn => {
+      btn.onclick = () => {
+        state.filters[state.tab].tag = btn.dataset.tagFilter;
+        render();
+      };
+    });
+
+    document.querySelectorAll('[data-start-step]').forEach(btn => {
+      btn.onclick = () => startStepSession(state.tab, btn.dataset.startStep);
+    });
+
+    const randBtn = document.getElementById('btn-random-step');
+    if (randBtn) {
+      randBtn.onclick = () => {
+        const rows = state.tab === 'scenarios' ? state.db.scenarios : state.db.procedures;
+        const grouped = groupScenarios(rows);
+        if (!grouped.length) return;
+        const pick = grouped[Math.floor(Math.random() * grouped.length)];
+        startStepSession(state.tab, pick.id);
+      };
+    }
+
+    // Пошаговое прохождение
+    document.querySelectorAll('[data-step-opt]').forEach(btn => {
+      btn.onclick = () => answerStep(parseInt(btn.dataset.stepOpt, 10));
+    });
+    const stepNext = document.getElementById('btn-step-next');
+    if (stepNext) stepNext.onclick = nextStep;
+    const stepExit = document.getElementById('btn-step-exit');
+    if (stepExit) stepExit.onclick = () => { state.stepSession = null; render(); };
+    const stepRestart = document.getElementById('btn-step-restart');
+    if (stepRestart) {
+      stepRestart.onclick = () => startStepSession(state.stepSession.section, state.stepSession.scenarioId);
+    }
+    const toggleDone = document.getElementById('btn-toggle-done');
+    if (toggleDone) {
+      toggleDone.onclick = () => {
+        state.stepSession.showDoneSteps = !state.stepSession.showDoneSteps;
+        render();
+      };
+    }
+
+    // База
+    const syncBtn = document.getElementById('sync-btn');
+    if (syncBtn) {
+      syncBtn.onclick = () => {
+        const url = document.getElementById('sheet-url-input').value;
+        syncFromGoogleSheets(url);
+      };
+    }
+
+    document.querySelectorAll('[data-csv-import]').forEach(inp => {
+      inp.onchange = (e) => handleLocalCsvImport(inp.dataset.csvImport, e.target.files[0]);
+    });
+
+    const resetStatsBtn = document.getElementById('btn-reset-stats');
+    if (resetStatsBtn) {
+      resetStatsBtn.onclick = () => {
+        showConfirm('Сбросить статистику?', 'Весь прогресс по ПТЭ, аварийкам и приёмке будет очищен.', () => {
+          state.stats = { pteAnswered: {}, pteWrongIds: [], scenariosStatus: {}, proceduresStatus: {} };
+          saveStats();
+          showToast('Статистика сброшена', 'info');
+          render();
+        });
+      };
+    }
+
+    const resetDemoBtn = document.getElementById('btn-reset-demo');
+    if (resetDemoBtn) {
+      resetDemoBtn.onclick = () => {
+        showConfirm('Вернуть демо-базу?', 'Загруженные данные будут заменены на встроенную стартовую базу.', () => {
+          state.db = {
+            tests: structuredClone(DEMO_TESTS),
+            scenarios: structuredClone(DEMO_SCENARIOS),
+            procedures: structuredClone(DEMO_PROCEDURES),
+            lastSync: null,
+            sheetUrl: DEFAULT_SHEET_URL,
+            isDemo: true
+          };
+          saveDB();
+          showToast('Встроенная демо-база восстановлена', 'info');
+          render();
+        });
+      };
+    }
+  }
+
+  // Навигация по вкладкам
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.tab = btn.dataset.tab;
+      render();
+    });
+  });
+
+  // Горячие клавиши для ПК (1–4, Enter, Пробел)
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+    if (['1', '2', '3', '4'].includes(e.key)) {
+      const idx = parseInt(e.key, 10) - 1;
+      if (state.tab === 'pte' && state.pteSession && !state.pteSession.finished && !state.pteSession.answered) {
+        answerPte(idx);
+      } else if ((state.tab === 'scenarios' || state.tab === 'procedures') && state.stepSession && state.stepSession.section === state.tab && !state.stepSession.finished && !state.stepSession.answered) {
+        answerStep(idx);
+      }
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (state.tab === 'pte' && state.pteSession && state.pteSession.answered && !state.pteSession.finished) {
+        e.preventDefault();
+        nextPte();
+      } else if ((state.tab === 'scenarios' || state.tab === 'procedures') && state.stepSession && state.stepSession.section === state.tab && state.stepSession.answered && !state.stepSession.finished) {
+        e.preventDefault();
+        nextStep();
+      }
+    }
+  });
+
+  // Первый рендер
+  render();
+})();
+</script>
+</body>
+</html>
