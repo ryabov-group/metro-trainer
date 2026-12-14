@@ -325,9 +325,34 @@
             <button onclick="setScenarioFilter('Механика')" data-filter="Механика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Механика</button>
           </div>
 
+          <!-- Быстрый поиск по аварийкам -->
+          <div class="relative mb-3">
+            <svg class="w-4 h-4 text-neutral-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input
+              type="text"
+              id="scenarioSearchInput"
+              oninput="onScenarioSearchInput(this.value)"
+              placeholder="Поиск по номеру пункта или названию (напр. 26, ТМ, двери)..."
+              autocomplete="off"
+              class="w-full surface-inset text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 border rounded-xl py-2 pl-9 pr-8 text-xs focus:outline-none focus:border-orange-500 transition-colors"
+            />
+            <button
+              type="button"
+              id="scenarioSearchClear"
+              onclick="clearScenarioSearch()"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 flex items-center justify-center text-xs pressable"
+              aria-label="Очистить поиск"
+            >✕</button>
+          </div>
+
           <!-- Выбор сценария -->
           <div class="mb-4">
-            <label class="block text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5">Аварийная ситуация</label>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label class="block text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">Аварийная ситуация</label>
+              <span id="scenarioMatchCount" class="text-[11px] font-mono tabular text-neutral-500 dark:text-neutral-400"></span>
+            </div>
             <select id="scenarioSelector" onchange="loadScenario(this.value)" class="w-full surface-inset text-neutral-900 dark:text-neutral-100 border rounded-xl py-2.5 pl-3 pr-9 text-xs sm:text-sm font-medium focus:outline-none focus:border-orange-500 transition-colors"></select>
           </div>
 
@@ -413,9 +438,34 @@
             <button onclick="setProcedureFilter('Механика')" data-filter="Механика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Механика</button>
           </div>
 
+          <!-- Быстрый поиск по регламентам -->
+          <div class="relative mb-3">
+            <svg class="w-4 h-4 text-neutral-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input
+              type="text"
+              id="procedureSearchInput"
+              oninput="onProcedureSearchInput(this.value)"
+              placeholder="Поиск по номеру или названию регламента..."
+              autocomplete="off"
+              class="w-full surface-inset text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 border rounded-xl py-2 pl-9 pr-8 text-xs focus:outline-none focus:border-green-500 transition-colors"
+            />
+            <button
+              type="button"
+              id="procedureSearchClear"
+              onclick="clearProcedureSearch()"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 flex items-center justify-center text-xs pressable"
+              aria-label="Очистить поиск"
+            >✕</button>
+          </div>
+
           <!-- Выбор регламента -->
           <div class="mb-4">
-            <label class="block text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5">Регламент / процедура</label>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label class="block text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">Регламент / процедура</label>
+              <span id="procedureMatchCount" class="text-[11px] font-mono tabular text-neutral-500 dark:text-neutral-400"></span>
+            </div>
             <select id="procedureSelector" onchange="loadProcedure(this.value)" class="w-full surface-inset text-neutral-900 dark:text-neutral-100 border rounded-xl py-2.5 pl-3 pr-9 text-xs sm:text-sm font-medium focus:outline-none focus:border-green-500 transition-colors"></select>
           </div>
 
@@ -639,6 +689,8 @@
 
     let scenarioSystemFilter = 'all';
     let procedureSystemFilter = 'all';
+    let scenarioSearchQuery = '';
+    let procedureSearchQuery = '';
     let currentScenarioId = '';
     let currentScenarioStep = 1;
     let currentScenarioNode = null; // для сценариев с развилками
@@ -1227,12 +1279,77 @@
       });
     }
 
+    function compareIdsNatural(a, b) {
+      const pa = String(a).split(/[^0-9]+/).filter(Boolean).map(Number);
+      const pb = String(b).split(/[^0-9]+/).filter(Boolean).map(Number);
+      const len = Math.max(pa.length, pb.length);
+      for (let i = 0; i < len; i++) {
+        const na = i < pa.length ? pa[i] : -1;
+        const nb = i < pb.length ? pb[i] : -1;
+        if (na !== nb) return na - nb;
+      }
+      return String(a).localeCompare(String(b), 'ru');
+    }
+
+    function matchesSearchQuery(id, steps, query) {
+      const q = (query || '').trim().toLowerCase().replace(/^п\.?\s*/, '');
+      if (!q) return true;
+      const first = (steps && steps[0]) ? steps[0] : {};
+      const idStr = String(id || '').toLowerCase();
+      const titleStr = String(first.title || '').toLowerCase();
+      const tagStr = String(first.tag || '').toLowerCase();
+      const sysStr = detectSystemForSteps(steps).toLowerCase();
+      const qDot = q.replace(/,/g, '.');
+      return (
+        idStr.includes(qDot) ||
+        titleStr.includes(q) ||
+        titleStr.includes(qDot) ||
+        tagStr.includes(q) ||
+        sysStr.includes(q)
+      );
+    }
+
+    function getFilteredScenarioKeys() {
+      return Object.keys(db.scenarios || {})
+        .filter(id => {
+          const steps = db.scenarios[id];
+          if (scenarioSystemFilter !== 'all' && detectSystemForSteps(steps) !== scenarioSystemFilter) return false;
+          return matchesSearchQuery(id, steps, scenarioSearchQuery);
+        })
+        .sort(compareIdsNatural);
+    }
+
+    function getFilteredProcedureKeys() {
+      return Object.keys(db.procedures || {})
+        .filter(id => {
+          const steps = db.procedures[id];
+          if (procedureSystemFilter !== 'all' && detectSystemForSteps(steps) !== procedureSystemFilter) return false;
+          return matchesSearchQuery(id, steps, procedureSearchQuery);
+        })
+        .sort(compareIdsNatural);
+    }
+
     function setScenarioFilter(sys) {
       scenarioSystemFilter = sys;
       updateFilterButtons('scenarioSystemFilters', sys, 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30');
       refreshScenarioSelector();
       const scSel = document.getElementById('scenarioSelector');
-      if (scSel.value) loadScenario(scSel.value);
+      if (scSel.value && scSel.value !== currentScenarioId) loadScenario(scSel.value);
+    }
+
+    function onScenarioSearchInput(val) {
+      scenarioSearchQuery = val || '';
+      document.getElementById('scenarioSearchClear').classList.toggle('hidden', !scenarioSearchQuery.trim());
+      refreshScenarioSelector();
+      const scSel = document.getElementById('scenarioSelector');
+      if (scSel.value && scSel.value !== currentScenarioId) loadScenario(scSel.value);
+    }
+
+    function clearScenarioSearch() {
+      const inp = document.getElementById('scenarioSearchInput');
+      inp.value = '';
+      onScenarioSearchInput('');
+      inp.focus();
     }
 
     function setProcedureFilter(sys) {
@@ -1240,16 +1357,31 @@
       updateFilterButtons('procedureSystemFilters', sys, 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30');
       refreshProcedureSelector();
       const prSel = document.getElementById('procedureSelector');
-      if (prSel.value) loadProcedure(prSel.value);
+      if (prSel.value && prSel.value !== currentProcedureId) loadProcedure(prSel.value);
+    }
+
+    function onProcedureSearchInput(val) {
+      procedureSearchQuery = val || '';
+      document.getElementById('procedureSearchClear').classList.toggle('hidden', !procedureSearchQuery.trim());
+      refreshProcedureSelector();
+      const prSel = document.getElementById('procedureSelector');
+      if (prSel.value && prSel.value !== currentProcedureId) loadProcedure(prSel.value);
+    }
+
+    function clearProcedureSearch() {
+      const inp = document.getElementById('procedureSearchInput');
+      inp.value = '';
+      onProcedureSearchInput('');
+      inp.focus();
     }
 
     // ==================== СЕЛЕКТОРЫ АВАРИЕК И РЕГЛАМЕНТОВ ====================
 
     function initSelectors() {
       refreshScenarioSelector();
-      const scKeys = Object.keys(db.scenarios || {});
+      const scKeys = getFilteredScenarioKeys();
       if (scKeys.length > 0) {
-        if (!currentScenarioId || !db.scenarios[currentScenarioId]) {
+        if (!currentScenarioId || !scKeys.includes(currentScenarioId)) {
           currentScenarioId = scKeys[0];
         }
         document.getElementById('scenarioSelector').value = currentScenarioId;
@@ -1257,9 +1389,9 @@
       }
 
       refreshProcedureSelector();
-      const prKeys = Object.keys(db.procedures || {});
+      const prKeys = getFilteredProcedureKeys();
       if (prKeys.length > 0) {
-        if (!currentProcedureId || !db.procedures[currentProcedureId]) {
+        if (!currentProcedureId || !prKeys.includes(currentProcedureId)) {
           currentProcedureId = prKeys[0];
         }
         document.getElementById('procedureSelector').value = currentProcedureId;
@@ -1272,10 +1404,16 @@
       const scSel = document.getElementById('scenarioSelector');
       const prevVal = currentScenarioId || scSel.value;
       scSel.innerHTML = '';
-      const keys = Object.keys(db.scenarios || {}).filter(id => {
-        if (scenarioSystemFilter === 'all') return true;
-        return detectSystemForSteps(db.scenarios[id]) === scenarioSystemFilter;
-      });
+      const totalAll = Object.keys(db.scenarios || {}).length;
+      const keys = getFilteredScenarioKeys();
+
+      const countEl = document.getElementById('scenarioMatchCount');
+      if (countEl) {
+        countEl.textContent = (scenarioSearchQuery.trim() || scenarioSystemFilter !== 'all')
+          ? `Найдено: ${keys.length} из ${totalAll}`
+          : `Всего: ${totalAll}`;
+      }
+
       keys.forEach(id => {
         const opt = document.createElement('option');
         opt.value = id;
@@ -1287,7 +1425,7 @@
       if (keys.length === 0) {
         const opt = document.createElement('option');
         opt.value = '';
-        opt.textContent = 'Нет ситуаций в этом разделе';
+        opt.textContent = scenarioSearchQuery.trim() ? 'Ничего не найдено' : 'Нет ситуаций в этом разделе';
         scSel.appendChild(opt);
       } else if (prevVal && keys.includes(prevVal)) {
         scSel.value = prevVal;
@@ -1301,22 +1439,28 @@
       const prSel = document.getElementById('procedureSelector');
       const prevVal = currentProcedureId || prSel.value;
       prSel.innerHTML = '';
-      const keys = Object.keys(db.procedures || {}).filter(id => {
-        if (procedureSystemFilter === 'all') return true;
-        return detectSystemForSteps(db.procedures[id]) === procedureSystemFilter;
-      });
+      const totalAll = Object.keys(db.procedures || {}).length;
+      const keys = getFilteredProcedureKeys();
+
+      const countEl = document.getElementById('procedureMatchCount');
+      if (countEl) {
+        countEl.textContent = (procedureSearchQuery.trim() || procedureSystemFilter !== 'all')
+          ? `Найдено: ${keys.length} из ${totalAll}`
+          : `Всего: ${totalAll}`;
+      }
+
       keys.forEach(id => {
         const opt = document.createElement('option');
         opt.value = id;
         const doneMark = completedProcedures.has(String(id)) ? '✓ ' : '';
         const sys = detectSystemForSteps(db.procedures[id]);
-        opt.textContent = `${doneMark}[${sys}] ${db.procedures[id][0].title}`;
+        opt.textContent = `${doneMark}${id}. [${sys}] ${db.procedures[id][0].title}`;
         prSel.appendChild(opt);
       });
       if (keys.length === 0) {
         const opt = document.createElement('option');
         opt.value = '';
-        opt.textContent = 'Нет регламентов в этом разделе';
+        opt.textContent = procedureSearchQuery.trim() ? 'Ничего не найдено' : 'Нет регламентов в этом разделе';
         prSel.appendChild(opt);
       } else if (prevVal && keys.includes(prevVal)) {
         prSel.value = prevVal;
@@ -1347,6 +1491,7 @@
     }
 
     function loadScenario(id) {
+      if (!id || !db.scenarios[id]) return;
       currentScenarioId = id;
       currentScenarioStep = 1;
       scenarioPath = [];
@@ -1403,10 +1548,11 @@
     }
 
     function loadNextScenario() {
-      const keys = Object.keys(db.scenarios || {});
-      if (keys.length === 0) return;
-      const idx = keys.indexOf(currentScenarioId);
-      const nextId = keys[(idx + 1) % keys.length];
+      const keys = getFilteredScenarioKeys();
+      const list = keys.length > 0 ? keys : Object.keys(db.scenarios || {}).sort(compareIdsNatural);
+      if (list.length === 0) return;
+      const idx = list.indexOf(currentScenarioId);
+      const nextId = list[(idx + 1) % list.length];
       loadScenario(nextId);
     }
 
@@ -1688,6 +1834,7 @@
 
     // ==================== РЕГЛАМЕНТЫ (ПРИЁМКА / ЛИНИЯ) ====================
     function loadProcedure(id) {
+      if (!id || !db.procedures[id]) return;
       currentProcedureId = id;
       currentProcedureStep = 1;
       isProcedureComplete = false;
@@ -1709,10 +1856,11 @@
     }
 
     function loadNextProcedure() {
-      const keys = Object.keys(db.procedures || {});
-      if (keys.length === 0) return;
-      const idx = keys.indexOf(currentProcedureId);
-      const nextId = keys[(idx + 1) % keys.length];
+      const keys = getFilteredProcedureKeys();
+      const list = keys.length > 0 ? keys : Object.keys(db.procedures || {}).sort(compareIdsNatural);
+      if (list.length === 0) return;
+      const idx = list.indexOf(currentProcedureId);
+      const nextId = list[(idx + 1) % list.length];
       loadProcedure(nextId);
     }
 
