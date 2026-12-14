@@ -317,6 +317,14 @@
         </div>
 
         <div class="p-4 sm:p-5">
+          <!-- Фильтр по системам состава -->
+          <div class="flex flex-wrap gap-1.5 mb-3" id="scenarioSystemFilters">
+            <button onclick="setScenarioFilter('all')" data-filter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Все</button>
+            <button onclick="setScenarioFilter('Электрика')" data-filter="Электрика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Электрика</button>
+            <button onclick="setScenarioFilter('Пневматика')" data-filter="Пневматика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Пневматика</button>
+            <button onclick="setScenarioFilter('Механика')" data-filter="Механика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Механика</button>
+          </div>
+
           <!-- Выбор сценария -->
           <div class="mb-4">
             <label class="block text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5">Аварийная ситуация</label>
@@ -349,6 +357,12 @@
             <p id="scenarioExplanationText"></p>
           </div>
 
+          <!-- Связанное оборудование состава -->
+          <div id="scenarioEquipmentBox" class="hidden mt-3.5 pt-3 border-t border-[var(--border-main)]">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">Оборудование на этом шаге (нажмите для справки):</div>
+            <div id="scenarioEquipmentChips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
           <!-- Явная карточка завершения аварийки -->
           <div id="scenarioFinishBox" class="hidden mt-4 p-4 rounded-xl bg-green-500/10 border border-green-500/30 animate-fade-up">
             <div class="flex items-start gap-3 mb-3.5">
@@ -379,6 +393,14 @@
         </div>
 
         <div class="p-4 sm:p-5">
+          <!-- Фильтр по системам состава -->
+          <div class="flex flex-wrap gap-1.5 mb-3" id="procedureSystemFilters">
+            <button onclick="setProcedureFilter('all')" data-filter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Все</button>
+            <button onclick="setProcedureFilter('Электрика')" data-filter="Электрика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Электрика</button>
+            <button onclick="setProcedureFilter('Пневматика')" data-filter="Пневматика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Пневматика</button>
+            <button onclick="setProcedureFilter('Механика')" data-filter="Механика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Механика</button>
+          </div>
+
           <!-- Выбор регламента -->
           <div class="mb-4">
             <label class="block text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-1.5">Регламент / процедура</label>
@@ -409,6 +431,12 @@
           <!-- Комментарий -->
           <div id="procedureExplanationBox" class="hidden mt-4 p-3.5 rounded-xl border text-xs leading-relaxed animate-fade-up">
             <p id="procedureExplanationText"></p>
+          </div>
+
+          <!-- Связанное оборудование состава -->
+          <div id="procedureEquipmentBox" class="hidden mt-3.5 pt-3 border-t border-[var(--border-main)]">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">Оборудование на этом шаге (нажмите для справки):</div>
+            <div id="procedureEquipmentChips" class="flex flex-wrap gap-1.5"></div>
           </div>
 
           <!-- Явная карточка завершения регламента -->
@@ -484,6 +512,10 @@
             <span class="text-neutral-500 dark:text-neutral-400">Регламенты приёмки</span>
             <span class="font-mono font-bold text-green-600 dark:text-green-400 tabular" id="countProcedures">0</span>
           </div>
+          <div class="flex justify-between items-center">
+            <span class="text-neutral-500 dark:text-neutral-400">Справочник оборудования 81-775</span>
+            <span class="font-mono font-bold text-neutral-700 dark:text-neutral-300 tabular" id="countEquipment">0</span>
+          </div>
           <div class="flex justify-between items-center pt-2 border-t border-[var(--border-main)]">
             <span class="text-neutral-500 dark:text-neutral-400">Обновлено</span>
             <span class="font-mono text-neutral-700 dark:text-neutral-300 text-[11px]" id="lastUpdated">—</span>
@@ -503,6 +535,36 @@
     </section>
 
   </main>
+
+  <!-- МОДАЛЬНАЯ КАРТОЧКА ОБОРУДОВАНИЯ (BOTTOM SHEET) -->
+  <div id="equipmentModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4" onclick="if(event.target===this) closeEquipmentModal()">
+    <div class="w-full max-w-lg surface-card border rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-fade-up safe-bottom max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <span id="eqModalSystem" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md mb-1.5"></span>
+          <h3 id="eqModalTitle" class="text-base font-bold text-neutral-900 dark:text-neutral-100 leading-snug"></h3>
+        </div>
+        <button onclick="closeEquipmentModal()" class="w-8 h-8 rounded-lg surface-elevated border flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 pressable shrink-0" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs leading-relaxed">
+        <div class="p-3 rounded-xl surface-inset border">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Расположение на 81-775/776/777</div>
+          <div id="eqModalLocation" class="text-neutral-800 dark:text-neutral-200"></div>
+        </div>
+
+        <div id="eqModalParamsWrap" class="p-3 rounded-xl surface-inset border">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Нормы и параметры</div>
+          <div id="eqModalParams" class="font-mono text-[11px] text-neutral-800 dark:text-neutral-200"></div>
+        </div>
+
+        <div class="p-3 rounded-xl surface-inset border">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Назначение и работа</div>
+          <div id="eqModalDesc" class="text-neutral-700 dark:text-neutral-300"></div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 surface-bar backdrop-blur-xl border-t safe-bottom">
@@ -531,10 +593,13 @@
 
   <script>
     // ==================== СОСТОЯНИЕ ПРИЛОЖЕНИЯ ====================
+    const DEFAULT_EQUIPMENT = [{"id": "КМ-023", "name": "Кран машиниста 023 (КМ 023А / КРМ)", "system": "Пневматика", "aliases": ["КМ-023", "КМ 023", "КРМ", "кран машиниста", "крана машиниста", "краном машиниста", "023"], "location": "Кабина управления (вагон 81-775), правая сторона пульта ПМО; реле давления и блокировка тормозов — под кабиной / в правой тумбе.", "params": "7 позиций: 1 — 6,0–6,2 ат (сверхзарядка); 2 — 5,2±0,1 ат (поездное); 3 — 4,4±0,2 ат; 4 — 4,1±0,2 ат; 5 — 3,8±0,2 ат; 6 — 3,1±0,2 ат (ПСТ); 7 — 0 ат (ЭТ).", "description": "Прямодействующий прибор с автоматической перекрышей. Управляет пневматическим тормозом путем изменения давления в ТМ. В штатном режиме подключен к НМ через вентиль ЭПВН1 (кран К29 в положении «А»)."}, {"id": "К-29", "name": "Кран К29 (переключение режимов КРМ)", "system": "Пневматика", "aliases": ["К-29", "К29", "режимов работы крана машиниста", "переключения режимов"], "location": "Кабина управления 81-775, правая боковая тумба (крышка панели).", "params": "2 положения: «А» (автоматический, вдоль стены — штатно) и «Р» (ручной).", "description": "Трехходовой кран. При неисправности цепи питания вентиля ЭПВН1 перевод в положение «Р» подключает кран машиниста к НМ напрямую, минуя ЭПВН1."}, {"id": "К-9", "name": "Кран К9 (кран системы АРС)", "system": "Пневматика", "aliases": ["К-9", "К9", "кран системы АРС", "крана АРС", "ЭПВН-АРС", "В-7", "В7"], "location": "Кабина управления 81-775, правая боковая тумба.", "params": "Штатное положение: вдоль боковой стены кабины («штатный режим»). Поперек — «аварийный режим».", "description": "Разобщает кран машиниста и электропневматический вентиль ЭПВН-АРС (В7), управляющий экстренной разрядкой ТМ по командам АРС."}, {"id": "КАЭТ", "name": "Клапан аварийного экстренного тормоза (КАЭТ)", "system": "Пневматика", "aliases": ["КАЭТ", "клапан аварийного экстренного", "грибовидной рукояткой"], "location": "Кабина управления 81-775, верхняя панель правой боковой тумбы.", "params": "Штатно — шток в верхнем положении. При нажатии фиксируется внизу.", "description": "Экстренно разряжает ТМ в атмосферу, одновременно разрывает «петлю безопасности» (кулачковый элемент) и снимает питание с ЭПВН1 (микровыключатель). Для отключения потянуть кнопку вверх."}, {"id": "К-35", "name": "Кран К35 (КС) и Срывной клапан 370Э", "system": "Пневматика", "aliases": ["К-35", "К35", "срывной клапан", "срывного клапана", "370Э", "автостоп"], "location": "Срывной клапан — на передней тележке 81-775 (правый брус токоприемника). Кран К35 — в кабине справа в шкафу машиниста (опломбирован).", "params": "Высота скобы от УГР: 53–55 мм. При отключении скобу отклонить на 50–55° и зафиксировать винтом.", "description": "Экстренно разряжает ТМ и рвет «петлю безопасности» при наезде на заграждающую скобу автостопа. После перекрытия К35 обязательно перевести «БЛОКИРАТОР ВТБ» на ПМВ в положение «СК»."}, {"id": "БТО-073", "name": "Блок тормозного оборудования БТО-073", "system": "Пневматика", "aliases": ["БТО-073", "БТО 073", "БТО", "КПУ", "БУФТЦ", "ЭАР", "ВТБ"], "location": "Под кузовом каждого вагона. Отключение из салона — краны К-31, К-40, К-41.", "params": "Уставки ТЦ (порожний / груженый): I — 0,7–0,9 / 0,9–1,2 ат; II — 1,2–1,8 / 1,6–2,1 ат; III — 1,7–2,5 / 2,7–4,0 ат.", "description": "Управляет наполнением и выпуском воздуха из ТЦ при ЭПТ, ПТ (через КПУ) и ЭТ (через ВТБ) с учетом загрузки (ЭАР). Содержит БУФТЦ, КПУ, ПКП1/2, РД1, БУСТ, ВТБ, ВО, ВТ и ЗР 5 л."}, {"id": "К-31", "name": "Кран К-31 (отключение БТО-073)", "system": "Пневматика", "aliases": ["К-31", "К31"], "location": "Салон вагона, правая сторона под крышкой с 2 замками: на 81-775/776 — под 1-м правым окном; на 81-777 — под 2-м правым окном.", "params": "Трехходовой разобщительный кран.", "description": "Отключает БТО-073 и выпускает воздух из пневматических контуров БТО и тормозных цилиндров обеих тележек вагона."}, {"id": "К-40 / К-41", "name": "Краны К-40 и К-41 (ТЦ тележек)", "system": "Пневматика", "aliases": ["К-40", "К40", "К-41", "К41", "ТЦ1", "ТЦ2"], "location": "Салон, правая сторона: на 81-775/776 К-40 под 1-м правым окном, К-41 под 3-м правым окном; на 81-777 оба под 2-м правым окном.", "params": "Трехходовые разобщительные краны с атмосферным отверстием.", "description": "К-40 выпускает воздух из тормозных цилиндров передней тележки, К-41 — задней тележки, отсекая их от реле давления БТО-073."}, {"id": "К-53", "name": "Кран К-53 и БУСТ (стояночный тормоз)", "system": "Пневматика", "aliases": ["К-53", "К53", "БУСТ", "стояночного тормоза", "стояночный тормоз", "стояночных тормозов"], "location": "БУСТ — внутри БТО-073. Кран К-53 — в салоне справа (на 81-775/776 под 1-м окном, на 81-777 под 2-м окном).", "params": "Давление магистрали СТ: 6,5–8,0 ат. Удержание состава на уклоне до 60‰.", "description": "БУСТ управляет стояночными тормозами от переключателя на ПМВ (В1 — прижатие/выпуск воздуха, В2 — отпуск/подача из НМ). Кран К-53 принудительно подает воздух из НМ напрямую в камеры СТ для ручного отпуска."}, {"id": "Стоп-кран", "name": "Стоп-краны (СК1, СК2)", "system": "Пневматика", "aliases": ["стоп-кран", "СК1", "СК2"], "location": "На 81-775: в кабине справа (КАЭТ) и в хвостовой части справа в отсеке. На 81-776/777: в начале вагона слева и в конце справа в отсеках.", "params": "Двухходовой кран. Штатно перекрыт; для ЭТ рукоятку установить перпендикулярно трубопроводу.", "description": "Обеспечивает экстренное пневматическое торможение состава из любого вагона путем разрядки ТМ экстренным темпом."}, {"id": "Кл8 / Кл9", "name": "Концевые ЭП клапаны ТМ и НМ (Кл8, Кл9)", "system": "Пневматика", "aliases": ["Кл8", "Кл9", "НМ.ТМ", "концевые краны", "К36", "К38"], "location": "Головная часть (справа) рамы кузова 81-775, параллельно концевым кранам К36 и К38. Управление — переключатель «НМ.ТМ» на ПМВ.", "params": "«Вкл.» — клапаны под напряжением (открыты); «Выкл.» — обесточены (перекрыты).", "description": "Предназначены для дистанционного соединения НМ и ТМ головного вагона со смежным подвижным составом при аварийном сцепе или маневрах."}, {"id": "Компрессор VV 120-Т", "name": "Компрессорный агрегат VV 120-Т и осушитель LTZ 015.1H", "system": "Пневматика", "aliases": ["компрессор", "VV 120", "осушитель", "LTZ", "НМ", "напорной магистрали"], "location": "Под кузовом моторных вагонов 81-775 и 81-776.", "params": "Включение по ДД1 при 6,5±0,2 ат, отключение при 8,0±0,2 ат. Предохранительные клапаны: КлП1 — 10±0,2 ат, КлП2 — 9±0,2 ат.", "description": "Безмасляный трехцилиндровый компрессор с двухкамерным осушителем (влажность не выше 35%, цикл 2 мин). При неисправности МК отключить автомат «Мотор компрессор» на ПВЗ; автомат «Осушитель» зимой отключать не рекомендуется."}, {"id": "Манометры МН / МН2", "name": "Манометры МН и МН2", "system": "Пневматика", "aliases": ["манометр", "МН2", "МН "], "location": "Левый угол передней части кабины 81-775 над ПМО.", "params": "МН (верхний, 0–6 ат) — давление в ТЦ. МН2 (нижний, 0–16 ат) — черная стрелка НМ (6,5–8,0 ат), красная стрелка ТМ (5,2±0,1 ат).", "description": "Визуальный контроль давления в ТЦ, НМ и ТМ. Эксплуатация запрещена при трещине стекла, отсутствии пломбы/даты поверки (ревизия раз в 6 мес.) или невозврате стрелки на «0»."}, {"id": "СД1–СД4 / ДД1–ДД13", "name": "Сигнализаторы и датчики давления (СД, ДД)", "system": "Пневматика", "aliases": ["СД1", "СД2", "СД3", "СД4", "сигнализатор давления", "блокировка СД", "ДД1"], "location": "СД1 — вход блокировки КРМ; СД2, СД3 — на ТМ; СД4 и ДД1–ДД9 — в БТО-073; ДД10–ДД13 — в пневморессорах.", "params": "Аварийная блокировка СД2 — пломбированный переключатель на ЦПУ.", "description": "СД2 и СД3 обеспечивают ЭТ при падении давления в ТМ ниже нормы. СД4 сигнализирует о включении стояночного тормоза. ДД передают данные в СКИФ-М20."}, {"id": "ПМО", "name": "Пульт машиниста основной (ПМО: ЛПУ, СПУ, ЦПУ, ППУ)", "system": "Электрика", "aliases": ["ПМО", "ЦПУ", "ППУ", "ЛПУ", "СПУ", "пульт машиниста", "пульте машиниста"], "location": "Передняя часть кабины управления 81-775 слева.", "params": "ЛД, ЦД, ПД (МФДУ), КМ, КР, КРУ, кнопки «ХОД 1/2», «ТОРМОЗ РЕЗЕРВНЫЙ», «ОТКЛ./ВКЛ. БВ», «ТОРМОЗ ЭКСТРЕННЫЙ».", "description": "Оперативное управление движением, дверями, БВ, фарами, резервным ходом и резервным ЭПТ (кнопки «ТОРМОЗ» / «ОТПУСК» — 3 уставки)."}, {"id": "ПМВ", "name": "Пульт машиниста вспомогательный (ПМВ)", "system": "Электрика", "aliases": ["ПМВ", "вспомогательном пульте", "блокиратор ВТБ", "блокиратор АТС", "УОС", "АТС1", "АТС2", "Вкл. БС", "Откл. БС"], "location": "Кабина управления 81-775, аппаратный отсек слева за спиной машиниста.", "params": "32 автомата поездной защиты (2 ряда по 16), переключатели: «БЛОКИРАТОР ВТБ», «БЛОКИРАТОР АТС» (0/АТС1/АТС2/УОС), «ТОКОПРИЕМНИКИ», «СТОЯНОЧНЫЙ ТОРМОЗ», «НМ.ТМ», «АВАР. ОТКРЫТИЕ ДВЕРЕЙ».", "description": "Управление вспомогательными системами, включение/отключение бортсети 80 В, аварийные блокировки безопасности (ВТБ, СК, АТС, УОС) и защита цепей управления."}, {"id": "ПВЗ", "name": "Панель вагонной защиты (ПВЗ)", "system": "Электрика", "aliases": ["ПВЗ", "панель вагонной защиты", "торцевом шкафу", "торцевой шкаф"], "location": "Задний левый торцевой шкаф салона каждого вагона (3 замка под трехгранный ключ).", "params": "Автоматы защиты: БТО, Инвертор, Двери (1,4,5 / 2,7 / 3,6,8), Контроль дверей, ТКПР/БККЗ, УКВС 1/2, БУВ, АДУВ, Осушитель, Освещение аварийное.", "description": "Размещение автоматических выключателей вагонного оборудования, реле и коммутации вагонных и поездных проводов."}, {"id": "КМ", "name": "Контроллер машиниста (КМ)", "system": "Электрика", "aliases": ["контроллер машиниста", "рукоятку КМ", "рукоятка КМ", "положение «0»", "выбег"], "location": "Центральная часть столешницы ПМО (панель ПКМ), под левую руку.", "params": "Тяга: от 8° (Xmin, 20%) до 32° (Xmax, 100%) — с нажатием сверху на 4 мм. Тормоз: от 8° (Tmin, 20%) до 39° (Tmax) и «Э» (ЭТ, 100%).", "description": "Задает режимы хода, выбега, ЭДТ и экстренного торможения. Допускается перевод из тормоза в ход и обратно без выдержки на «0»."}, {"id": "ПБ", "name": "Педаль безопасности / бдительности (НВМ-741)", "system": "Электрика", "aliases": ["педаль безопасности", "педаль бдительности", "ПБ", "НВМ-741"], "location": "Кабина управления 81-775, выведена из левой тумбы ПМО под левую ногу машиниста.", "params": "Дублируется красной кнопкой «БДИТЕЛЬНОСТЬ» на ППУ.", "description": "Применяется при движении в особых условиях (УОС, «0»/«ОЧ», депо, проезд запрещающего, неправильное направление). При отпускании на УОС задается ЭТ (III уставка)."}, {"id": "ТРА-03", "name": "Токоприемник рельсовый (ТРА-03)", "system": "Электрика", "aliases": ["ТРА-03", "ТРА", "токоприемник", "токоприёмник", "башмак"], "location": "По 4 шт. на каждом вагоне (на брусьях тележек). Штанга ручного отжатия — в аппаратном отсеке кабины.", "params": "Нажатие на КР: 15±1 кгс. Мин. давление для пневмоотжатия: 4,5–4,8 ат (по инструкции не менее 6 ат в НМ). Отжатие на ходу ЗАПРЕЩЕНО.", "description": "Нижний токосъем 750 В с КР. Дистанционное отжатие — переключателем «ТОКОПРИЕМНИКИ» на ПМВ (Вкл. / Вкл.1 / Вкл.2 / Выкл.) или повагонно с МФДУ."}, {"id": "БРУ", "name": "Блок распределительного устройства (БРУ)", "system": "Электрика", "aliases": ["БРУ", "главный разъединитель", "ГВ", "QS1", "FU1", "FU2"], "location": "Под кузовом каждого вагона с левой стороны.", "params": "Предохранители: FU1 (750–1000 А — КТИ), FU2 (63–80 А — ПСН), FU3/FU4 (80–100 А — БРД/ПЭК), FU5 (6 А — БДН). На 81-777 нет ГВ и ГП.", "description": "Прием и распределение 750 В, защита силовых и вспомогательных цепей. Разъединитель QS1 (ГВ): горизонтально — «ВКЛ.», вертикально вниз — «ВЫКЛ.» (отключение и заземление КТИ)."}, {"id": "БР-80", "name": "Блок распределительный 80V (БР-80)", "system": "Электрика", "aliases": ["БР-80", "80V", "бортсеть", "бортсети"], "location": "Под рамой кузова каждого вагона.", "params": "Автоматы: F1 «80В СИЛ» (100 А), F2 «80В УПР» (40 А), F4 «БС УПР» (10 А), F3 «Кондиционер кабины» (80 А, только на 81-775).", "description": "Прием, распределение напряжения бортовой сети 80 В и защита низковольтных цепей от перегрузок."}, {"id": "АКБ", "name": "Аккумуляторная батарея (Штарк 12-120М-В)", "system": "Электрика", "aliases": ["АКБ", "аккумуляторн", "батаре"], "location": "Под рамой кузова каждого вагона с левой стороны (выдвижной ящик с 6 блоками по 12 В).", "params": "Номинал: 72 В (120 А·ч). При работе ПСН: 80–83 В. Мин. допустимое: 65 В. При падении до 58 В — прекратить поездку и следовать в депо!", "description": "Аварийное питание цепей 80 В при отсутствии 750 В (аварийное освещение ≥1 ч 15 мин, вентиляция 50% — 1 ч). Автоматы QF1 «АКБ» и QF2 «Радиостанция» на тележке ящика."}, {"id": "ПСН / БАП", "name": "Преобразователь собственных нужд (ПСН) и БАП", "system": "Электрика", "aliases": ["ПСН", "БАП", "пуск БАП"], "location": "ПСН — под рамой кузова каждого вагона. Кнопка «ПУСК БАП» — в аппаратном отсеке кабины 81-775.", "params": "Вход: 750 В DC. Выход: 80 В DC (бортсеть и заряд АКБ) + 3×400 В 50 Гц (привод компрессора на 81-775/776).", "description": "Питает низковольтные цепи вагона, заряжает АКБ и питает двигатель мотор-компрессора."}, {"id": "КТИ-4 / БВ", "name": "Контейнер тягового инвертора (КТИ-4) и БВ", "system": "Электрика", "aliases": ["КТИ", "БВ", "быстродействующий выключатель", "инвертор", "КАТП"], "location": "Под кузовом моторных вагонов 81-775 и 81-776. Управление БВ — кнопки «ОТКЛ. БВ» / «ВКЛ. БВ» на ЦПУ.", "params": "Питание 750 В DC, параллельное питание 4 асинхронных ТД (170 кВт каждый).", "description": "Обеспечивает тягу и электродинамическое рекуперативно-реостатное торможение до скорости 2–7 км/ч. Включает отсек быстродействующего выключателя (ВБ/БВ) для защиты силовых цепей."}, {"id": "СКИФ-М20 / БКПУ / БТБУ", "name": "САУ «СКИФ-М20» (БКПУ-20, БТБУ-М, МФДУ)", "system": "Электрика", "aliases": ["СКИФ", "БКПУ", "БТБУ", "МФДУ", "АДУТ", "БУВ"], "location": "БКПУ-20, БТБУ-М, РПДП-2 — аппаратный отсек кабины 81-775. МФДУ (ЦД и ПД) — на столешнице ПМО.", "params": "Два процессора безопасности ПЦБ-М (1/2) с ключами СТОП1/СТОП2. При отказе — блокировка на ПМВ (АТС1 / АТС2 / УОС).", "description": "Микропроцессорная система управления, безопасности и диагностики состава. Контролирует скорости АРС, двери, тормоза, нагрев букс и тяговый привод."}, {"id": "Катушки АРС", "name": "Приемные катушки АРС", "system": "Электрика", "aliases": ["катушки АРС", "катушек АРС", "АЛС-АРС", "приемные катушки"], "location": "Передняя тележка головного вагона 81-775, перед первой колесной парой.", "params": "Высота от УГР: 180±5 мм. Включены встречно-последовательно (полезные ЭДС складываются, помехи вычитаются).", "description": "Принимают сигнальные частоты из рельсовой цепи и передают их в подсистему АРС."}, {"id": "АСОТП «Игла»", "name": "АСОТП «Игла-М.5К-Т» (пожаротушение)", "system": "Электрика", "aliases": ["АСОТП", "Игла", "ЦБКИ", "пожар"], "location": "ЦБКИ — на лицевой панели ПМВ. Линейные модули и ГОТВ — в БРУ, АКБ и других защищаемых отсеках.", "params": "При срабатывании АСОТП автоматически размыкаются контакторы БРД/БК для снятия 750 В с соседнего вагона.", "description": "Автоматическая система обнаружения и тушения пожаров на вагонах состава."}, {"id": "Двери BODE / IFE", "name": "Пассажирские сдвижные двери (АОД и вывод из эксплуатации)", "system": "Механика", "aliases": ["АОД", "вывод из эксплуатации", "дверная система", "дверных створок", "БУД", "запорный замок", "двери", "дверь"], "location": "По 8 дверных систем на вагон (ширина 1600 мм, 1-е двери 81-775 — 1400 мм). Запорный замок — в правом держателе под приводом; внешнее АОД — на 2-й и 3-й дверях.", "params": "Время открытия/закрытия: 3,2–4,2 с. Блокировка трехгранным ключом: вставить, вдавить до упора, повернуть на 45° вправо (замыкается зеленая петля).", "description": "Наружные сдвижные электроприводные двери с противозажатием. Внутреннее АОД работает только при остановке состава. После вывода двери из эксплуатации обязательно проверить створки нажатием."}, {"id": "Аварийный трап", "name": "Аварийный трап (дверь аварийного выхода)", "system": "Механика", "aliases": ["аварийный трап", "аварийного трапа", "трап"], "location": "Лобовая часть кабины управления вагона 81-775 с правой стороны.", "params": "6 ступеней (3 на каркасе + 3 на откидном пролете), газовые пружины. Замковый механизм над проемом под кожухом (3 замка под трехгранный ключ).", "description": "Предназначен для эвакуации пассажиров из кабины на путь в тоннеле. Рукоятка разблокировки выведена в кабину."}, {"id": "Тормозные блоки PC7U/PC7UF", "name": "Тормозные блоки PC7U и PC7UF (Knorr-Bremse)", "system": "Механика", "aliases": ["PC7U", "PC7UF", "тормозной блок", "тормозных блоков", "колодк", "пружинный аккумулятор"], "location": "По 4 блока на тележке (2×PC7U + 2×PC7UF со стояночным пружинным аккумулятором), крепятся на продольных балках рамы.", "params": "Толщина колодки: новая 45±1 мм, в эксплуатации ≥15 мм. Зазор: 5±1 мм. Передаточное число: 3,5. Макс. ход штока: 13 мм.", "description": "Преобразуют давление ТЦ в нажатие колодки. На PC7UF ручной отпуск стояночного тормоза выполняется поднятием распорного штифта (толкателя) — пружина раскручивает шпиндель."}, {"id": "Пневморессоры / РПК", "name": "Центральное пневмоподвешивание (пневморессоры, РПК)", "system": "Механика", "aliases": ["пневморессор", "РПК", "перепускной клапан", "перепускного клапана", "завал кузова"], "location": "2 пневморессоры на центральной балке каждой тележки; РПК — на раме кузова; быстродействующий перепускной клапан соединяет обе ПР тележки.", "params": "Давление ПР: порожний 2,2±0,2 ат, груженый 3,8±0,2 ат. Высота кузова от УГР: 940±15 мм. Срабатывание перепускного клапана при перепаде >1,4–1,5 ат.", "description": "При повреждении РКО или перепаде >1,5 ат перепускной клапан стравливает воздух из ПР аварийной тележки (кузов садится на аварийные опоры); дальнейшее следование со скоростью 20–30 км/ч."}, {"id": "Колесные пары и буксы", "name": "Колесные пары, буксовый узел и редуктор", "system": "Механика", "aliases": ["колесная пара", "колесной пары", "букс", "ползун", "прокат", "гребень", "редуктор"], "location": "По 2 колесные пары на каждой тележке (база тележки 2150 мм).", "params": "Диаметр колеса: 860–862 мм. Допуски: ползун/выбоина/навар ≤0,3 мм; прокат ≤5 мм (1-я тележка ≤3 мм); толщина гребня 25–33 мм; нагрев буксы/редуктора ≤+35 °C к окр. среде.", "description": "На буксах установлены токоотводы УТ-02, датчики противоюза REN 704-TF и термодатчики ДПБ (данные в СКИФ-М20). Передаточное число редуктора: 5,74 (имп.) / 5,75 (ДМЗ)."}, {"id": "Автосцепка Dellner", "name": "Головная автосцепка Dellner (Шарфенберг)", "system": "Механика", "aliases": ["автосцепк", "сцепн", "Dellner", "Шарфенберг", "расцеп", "crash"], "location": "Спереди головных вагонов 81-775 (комплектация А, с crash-элементом).", "params": "Зазор между ударными плоскостями при сцепе ≤5 мм (перекос ≤1 мм); острый угол между тягой и рычагом фиксатора. Клапаны: верхний — ТМ, нижний — НМ.", "description": "ВАЖНО: перед сцеплением ручки фиксаторов замков должны быть в положении «Разблокировано»! После сцепа — перевести в «Блокировано», открыть концевые краны и закрепить рукоятки расцепных тросов."}];
+
     let db = {
       pte: [],
       scenarios: {},
       procedures: {},
+      equipment: [],
       stats: {
         pteCorrect: 0,
         pteTotal: 0,
@@ -560,6 +625,8 @@
     let pteSessionWrong = 0;
     let pteSessionMistakes = [];
 
+    let scenarioSystemFilter = 'all';
+    let procedureSystemFilter = 'all';
     let currentScenarioId = '';
     let currentScenarioStep = 1;
     let isScenarioComplete = false;
@@ -673,6 +740,7 @@
       document.getElementById('countPte').textContent = db.pte ? db.pte.length : 0;
       document.getElementById('countScenarios').textContent = db.scenarios ? Object.keys(db.scenarios).length : 0;
       document.getElementById('countProcedures').textContent = db.procedures ? Object.keys(db.procedures).length : 0;
+      document.getElementById('countEquipment').textContent = getEquipmentList().length;
       document.getElementById('lastUpdated').textContent = db.lastUpdated || '—';
 
       document.getElementById('statPteCorrect').textContent = `${db.stats.pteCorrect} / ${db.stats.pteTotal}`;
@@ -1014,7 +1082,150 @@
         .replace(/"/g, '&quot;');
     }
 
+    // ==================== ОБОРУДОВАНИЕ 81-775 И ФИЛЬТРЫ СИСТЕМ ====================
+    function getEquipmentList() {
+      return (db.equipment && db.equipment.length > 0) ? db.equipment : DEFAULT_EQUIPMENT;
+    }
+
+    function detectSystemForSteps(steps) {
+      if (!steps || steps.length === 0) return 'Электрика';
+      const explicit = (steps[0].system || '').trim();
+      if (explicit) return explicit;
+      const blob = steps.map(s => `${s.title || ''} ${s.tag || ''} ${s.action || ''} ${s.explanation || ''}`).join(' ').toLowerCase();
+      let scores = { 'Пневматика': 0, 'Электрика': 0, 'Механика': 0 };
+      if (/тормоз|магистрал|кран|бто|кпу|буст|к-31|к-40|к-41|к-53|к-35|к-29|к-9|каэт|срывн|компрессор|осушител|манометр|давлен|тм|нм|тц|стоп-кран|воздух/.test(blob)) scores['Пневматика'] += 3;
+      if (/двер|аод|трап|тележк|букс|колес|ползун|прокат|редуктор|сцепк|автосцеп|пневморессор|рpk|рпк|колодк|pc7u|pc7uf|створк/.test(blob)) scores['Механика'] += 3;
+      if (/бв|кти|бру|акб|псн|бап|пмв|пмо|пвз|скиф|мфду|бкпу|бтбу|арс|алс|уос|токоприем|тра-03|напряжен|автомат|контроллер|педал|асотп|игла|бортсет/.test(blob)) scores['Электрика'] += 3;
+      return Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+    }
+
+    function findEquipmentForStep(stepObj) {
+      const list = getEquipmentList();
+      const matched = [];
+      const seen = new Set();
+
+      // 1. Явно указанное оборудование из колонки equipment
+      if (stepObj && stepObj.equipment) {
+        const names = stepObj.equipment.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+        names.forEach(n => {
+          const low = n.toLowerCase();
+          const found = list.find(eq =>
+            eq.id.toLowerCase() === low ||
+            eq.name.toLowerCase().includes(low) ||
+            (eq.aliases || []).some(a => a.toLowerCase() === low)
+          );
+          if (found && !seen.has(found.id)) {
+            seen.add(found.id);
+            matched.push(found);
+          }
+        });
+      }
+
+      // 2. Автоматический поиск упоминаний узлов в тексте шага и пояснении
+      if (stepObj) {
+        const text = `${stepObj.title || ''} ${stepObj.action || ''} ${stepObj.explanation || ''}`.toLowerCase();
+        list.forEach(eq => {
+          if (seen.has(eq.id)) return;
+          const aliases = eq.aliases && eq.aliases.length > 0 ? eq.aliases : [eq.id, eq.name];
+          if (aliases.some(a => a && text.includes(a.toLowerCase()))) {
+            seen.add(eq.id);
+            matched.push(eq);
+          }
+        });
+      }
+
+      return matched.slice(0, 6);
+    }
+
+    function renderEquipmentChips(containerBoxId, chipsId, stepObj) {
+      const box = document.getElementById(containerBoxId);
+      const chips = document.getElementById(chipsId);
+      const items = findEquipmentForStep(stepObj);
+
+      if (!items || items.length === 0) {
+        box.classList.add('hidden');
+        chips.innerHTML = '';
+        return;
+      }
+
+      const sysColors = {
+        'Электрика': 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/25',
+        'Пневматика': 'bg-orange-500/12 text-orange-700 dark:text-orange-400 border-orange-500/25',
+        'Механика': 'bg-green-500/12 text-green-700 dark:text-green-400 border-green-500/25',
+      };
+
+      box.classList.remove('hidden');
+      chips.innerHTML = '';
+      items.forEach(eq => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-2.5 py-1 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 pressable ${sysColors[eq.system] || sysColors['Электрика']}`;
+        btn.onclick = () => openEquipmentModal(eq.id);
+        btn.innerHTML = `<span>${escapeHtml(eq.id)}</span><span class="opacity-60 text-[10px]">ⓘ</span>`;
+        chips.appendChild(btn);
+      });
+    }
+
+    function openEquipmentModal(eqId) {
+      const eq = getEquipmentList().find(e => e.id === eqId);
+      if (!eq) return;
+
+      const sysStyles = {
+        'Электрика': 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
+        'Пневматика': 'bg-orange-500/15 text-orange-700 dark:text-orange-400',
+        'Механика': 'bg-green-500/15 text-green-700 dark:text-green-400',
+      };
+
+      const sysBadge = document.getElementById('eqModalSystem');
+      sysBadge.textContent = eq.system || 'Оборудование';
+      sysBadge.className = `inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md mb-1.5 ${sysStyles[eq.system] || sysStyles['Электрика']}`;
+
+      document.getElementById('eqModalTitle').textContent = eq.name;
+      document.getElementById('eqModalLocation').textContent = eq.location || '—';
+
+      const paramsWrap = document.getElementById('eqModalParamsWrap');
+      if (eq.params) {
+        paramsWrap.classList.remove('hidden');
+        document.getElementById('eqModalParams').textContent = eq.params;
+      } else {
+        paramsWrap.classList.add('hidden');
+      }
+
+      document.getElementById('eqModalDesc').textContent = eq.description || '—';
+      document.getElementById('equipmentModal').classList.remove('hidden');
+    }
+
+    function closeEquipmentModal() {
+      document.getElementById('equipmentModal').classList.add('hidden');
+    }
+
+    function updateFilterButtons(containerId, activeFilter, activeClass) {
+      document.querySelectorAll(`#${containerId} button`).forEach(btn => {
+        const isAct = btn.getAttribute('data-filter') === activeFilter;
+        btn.className = isAct
+          ? `px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable ${activeClass}`
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-[var(--border-main)] text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200 transition-all pressable';
+      });
+    }
+
+    function setScenarioFilter(sys) {
+      scenarioSystemFilter = sys;
+      updateFilterButtons('scenarioSystemFilters', sys, 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30');
+      refreshScenarioSelector();
+      const scSel = document.getElementById('scenarioSelector');
+      if (scSel.value) loadScenario(scSel.value);
+    }
+
+    function setProcedureFilter(sys) {
+      procedureSystemFilter = sys;
+      updateFilterButtons('procedureSystemFilters', sys, 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30');
+      refreshProcedureSelector();
+      const prSel = document.getElementById('procedureSelector');
+      if (prSel.value) loadProcedure(prSel.value);
+    }
+
     // ==================== СЕЛЕКТОРЫ АВАРИЕК И РЕГЛАМЕНТОВ ====================
+
     function initSelectors() {
       refreshScenarioSelector();
       const scKeys = Object.keys(db.scenarios || {});
@@ -1038,31 +1249,61 @@
     }
 
     function refreshScenarioSelector() {
+      updateFilterButtons('scenarioSystemFilters', scenarioSystemFilter, 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30');
       const scSel = document.getElementById('scenarioSelector');
       const prevVal = currentScenarioId || scSel.value;
       scSel.innerHTML = '';
-      Object.keys(db.scenarios || {}).forEach(id => {
+      const keys = Object.keys(db.scenarios || {}).filter(id => {
+        if (scenarioSystemFilter === 'all') return true;
+        return detectSystemForSteps(db.scenarios[id]) === scenarioSystemFilter;
+      });
+      keys.forEach(id => {
         const opt = document.createElement('option');
         opt.value = id;
         const doneMark = completedScenarios.has(String(id)) ? '✓ ' : '';
-        opt.textContent = `${doneMark}${id}. ${db.scenarios[id][0].title}`;
+        const sys = detectSystemForSteps(db.scenarios[id]);
+        opt.textContent = `${doneMark}${id}. [${sys}] ${db.scenarios[id][0].title}`;
         scSel.appendChild(opt);
       });
-      if (prevVal && db.scenarios[prevVal]) scSel.value = prevVal;
+      if (keys.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Нет ситуаций в этом разделе';
+        scSel.appendChild(opt);
+      } else if (prevVal && keys.includes(prevVal)) {
+        scSel.value = prevVal;
+      } else {
+        scSel.value = keys[0];
+      }
     }
 
     function refreshProcedureSelector() {
+      updateFilterButtons('procedureSystemFilters', procedureSystemFilter, 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30');
       const prSel = document.getElementById('procedureSelector');
       const prevVal = currentProcedureId || prSel.value;
       prSel.innerHTML = '';
-      Object.keys(db.procedures || {}).forEach(id => {
+      const keys = Object.keys(db.procedures || {}).filter(id => {
+        if (procedureSystemFilter === 'all') return true;
+        return detectSystemForSteps(db.procedures[id]) === procedureSystemFilter;
+      });
+      keys.forEach(id => {
         const opt = document.createElement('option');
         opt.value = id;
         const doneMark = completedProcedures.has(String(id)) ? '✓ ' : '';
-        opt.textContent = `${doneMark}${db.procedures[id][0].title}`;
+        const sys = detectSystemForSteps(db.procedures[id]);
+        opt.textContent = `${doneMark}[${sys}] ${db.procedures[id][0].title}`;
         prSel.appendChild(opt);
       });
-      if (prevVal && db.procedures[prevVal]) prSel.value = prevVal;
+      if (keys.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Нет регламентов в этом разделе';
+        prSel.appendChild(opt);
+      } else if (prevVal && keys.includes(prevVal)) {
+        prSel.value = prevVal;
+      } else {
+        prSel.value = keys[0];
+      }
     }
 
     // ==================== АВАРИЙНЫЕ СИТУАЦИИ ====================
@@ -1113,7 +1354,8 @@
       stepBackBtn.classList.toggle('hidden', currentScenarioStep <= 1 || isScenarioComplete);
 
       const curStepObj = sortedSteps[Math.min(currentScenarioStep - 1, totalSteps - 1)];
-      document.getElementById('scenarioTag').textContent = (curStepObj.tag || 'АВАРИЯ').toUpperCase();
+      document.getElementById('scenarioTag').textContent = (curStepObj.system || detectSystemForSteps(sortedSteps) || curStepObj.tag || 'АВАРИЯ').toUpperCase();
+      renderEquipmentChips('scenarioEquipmentBox', 'scenarioEquipmentChips', curStepObj);
       document.getElementById('scenarioTitle').textContent = curStepObj.title;
       document.getElementById('scenarioPrompt').textContent = isScenarioComplete
         ? 'Полный порядок действий выполнен:'
@@ -1280,7 +1522,8 @@
       stepBackBtn.classList.toggle('hidden', currentProcedureStep <= 1 || isProcedureComplete);
 
       const curStepObj = sortedSteps[Math.min(currentProcedureStep - 1, totalSteps - 1)];
-      document.getElementById('procedureTag').textContent = (curStepObj.tag || 'РЕГЛАМЕНТ').toUpperCase();
+      document.getElementById('procedureTag').textContent = (curStepObj.system || detectSystemForSteps(sortedSteps) || curStepObj.tag || 'РЕГЛАМЕНТ').toUpperCase();
+      renderEquipmentChips('procedureEquipmentBox', 'procedureEquipmentChips', curStepObj);
       document.getElementById('procedureTitle').textContent = curStepObj.title;
       document.getElementById('procedurePrompt').textContent = isProcedureComplete
         ? 'Полный порядок действий выполнен:'
@@ -1489,7 +1732,9 @@
             tag: row[2],
             step: parseInt(row[3], 10) || 1,
             action: row[4],
-            explanation: row[5] || ''
+            explanation: row[5] || '',
+            system: row[6] || '',
+            equipment: row[7] || ''
           });
         });
 
@@ -1505,9 +1750,32 @@
             tag: row[2],
             step: parseInt(row[3], 10) || 1,
             action: row[4],
-            explanation: row[5] || ''
+            explanation: row[5] || '',
+            system: row[6] || '',
+            equipment: row[7] || ''
           });
         });
+
+        // Опциональная загрузка листа Equipment (если создан в таблице)
+        try {
+          const eqRes = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Equipment`);
+          if (eqRes.ok) {
+            const eqText = await eqRes.text();
+            const eqRows = parseCSV(eqText).filter(r => r.some(c => c && c.trim() !== ''));
+            const parsedEq = eqRows.slice(1).map(row => ({
+              id: (row[0] || '').trim(),
+              name: (row[1] || '').trim(),
+              system: (row[2] || '').trim(),
+              location: (row[3] || '').trim(),
+              params: (row[4] || '').trim(),
+              description: (row[5] || '').trim(),
+              aliases: (row[6] || '').split(/[,;]+/).map(s => s.trim()).filter(Boolean)
+            })).filter(e => e.id && e.name);
+            if (parsedEq.length > 0) db.equipment = parsedEq;
+          }
+        } catch (eqErr) {
+          console.info('Лист Equipment не найден — используется встроенный справочник 81-775.');
+        }
 
         db.lastUpdated = new Date().toLocaleString('ru-RU');
         saveLocalData();
