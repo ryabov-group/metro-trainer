@@ -1392,19 +1392,21 @@
       }
 
       const rightAns = curStepObj.action;
+      const completedActions = new Set(sortedSteps.slice(0, currentScenarioStep - 1).map(s => s.action));
+      const isValidDistractor = (act) => act && act !== rightAns && !completedActions.has(act);
       let pool = [];
-      sortedSteps.forEach(s => { if (s.action !== rightAns) pool.push(s.action); });
+      sortedSteps.slice(currentScenarioStep).forEach(s => { if (isValidDistractor(s.action)) pool.push(s.action); });
       Object.keys(db.scenarios).forEach(sid => {
         if (sid !== currentScenarioId) {
           db.scenarios[sid].forEach(s => {
-            if (s.tag === curStepObj.tag && s.action !== rightAns) pool.push(s.action);
+            if (s.tag === curStepObj.tag && isValidDistractor(s.action)) pool.push(s.action);
           });
         }
       });
       if (pool.length < 3) {
         Object.keys(db.scenarios).forEach(sid => {
           db.scenarios[sid].forEach(s => {
-            if (s.action !== rightAns) pool.push(s.action);
+            if (isValidDistractor(s.action)) pool.push(s.action);
           });
         });
       }
@@ -1560,19 +1562,21 @@
       }
 
       const rightAns = curStepObj.action;
+      const completedActions = new Set(sortedSteps.slice(0, currentProcedureStep - 1).map(s => s.action));
+      const isValidDistractor = (act) => act && act !== rightAns && !completedActions.has(act);
       let pool = [];
-      sortedSteps.forEach(s => { if (s.action !== rightAns) pool.push(s.action); });
+      sortedSteps.slice(currentProcedureStep).forEach(s => { if (isValidDistractor(s.action)) pool.push(s.action); });
       Object.keys(db.procedures).forEach(pid => {
         if (pid !== currentProcedureId) {
           db.procedures[pid].forEach(s => {
-            if (s.tag === curStepObj.tag && s.action !== rightAns) pool.push(s.action);
+            if (s.tag === curStepObj.tag && isValidDistractor(s.action)) pool.push(s.action);
           });
         }
       });
       if (pool.length < 3) {
         Object.keys(db.procedures).forEach(pid => {
           db.procedures[pid].forEach(s => {
-            if (s.action !== rightAns) pool.push(s.action);
+            if (isValidDistractor(s.action)) pool.push(s.action);
           });
         });
       }
