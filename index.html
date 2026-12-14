@@ -2,20 +2,20 @@
 <html lang="ru" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Тренажёр машиниста — БКЛ ТЧ-21 (81-775/776/777 Москва-2020)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Тренажёр машиниста — ТЧ-21 БКЛ</title>
 
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
-  <meta name="theme-color" content="#0f172a">
+  <meta name="theme-color" content="#0F1115">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
   <script>
     tailwind.config = {
@@ -23,24 +23,20 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
-            bkl: {
-              400: '#22d3ee',
-              500: '#06b6d4',
-              600: '#0891b2',
-            },
-            mfd: {
-              bg: '#0a0e17',
-              panel: '#101726',
-              border: '#1e293b',
-              glow: '#00f0ff',
-              green: '#10b981',
-              amber: '#f59e0b',
-              red: '#ef4444',
-              blue: '#0284c7',
+            cabin: {
+              bg: '#0F1115',
+              card: '#181B22',
+              elevated: '#1F242E',
+              border: '#272D3A',
+              muted: '#9CA3AF',
+              sky: '#38BDF8',
+              amber: '#F59E0B',
+              green: '#22C55E',
+              red: '#EF4444',
             }
           }
         }
@@ -49,599 +45,745 @@
   </script>
 
   <style>
+    :root {
+      color-scheme: dark;
+    }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #090d16;
+      background-color: #0F1115;
+      color: #F3F4F6;
       -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
     }
-    .scrollbar-none::-webkit-scrollbar {
-      display: none;
+    .tabular {
+      font-variant-numeric: tabular-nums;
     }
-    .scrollbar-none {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
+    .safe-bottom {
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
     }
-
-    /* МФДУ Режим Стили */
-    .mfd-mode {
-      background-color: #070a10 !important;
-      font-family: 'JetBrains Mono', 'Inter', monospace !important;
+    .main-pad-bottom {
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
     }
-    .mfd-mode body {
-      background-color: #070a10 !important;
-      font-family: 'JetBrains Mono', 'Inter', monospace !important;
+    .pressable {
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
     }
-    .mfd-mode .mfd-border {
-      border: 2px solid #1a2c42;
-      box-shadow: inset 0 0 8px rgba(0, 240, 255, 0.05), 0 0 10px rgba(0, 0, 0, 0.5);
+    .pressable:active:not(:disabled) {
+      transform: scale(0.985);
     }
-    .mfd-mode .mfd-active-border {
-      border: 2px solid #00f0ff !important;
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25), inset 0 0 8px rgba(0, 240, 255, 0.1);
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    .mfd-mode .mfd-led-green {
-      background: radial-gradient(circle, #22c55e 30%, #15803d 100%);
-      box-shadow: 0 0 8px #22c55e;
+    .animate-fade-up {
+      animation: fadeUp 0.2s ease-out forwards;
     }
-    .mfd-mode .mfd-led-red {
-      background: radial-gradient(circle, #ef4444 30%, #b91c1c 100%);
-      box-shadow: 0 0 8px #ef4444;
-    }
-    .mfd-mode .mfd-led-amber {
-      background: radial-gradient(circle, #f59e0b 30%, #b45309 100%);
-      box-shadow: 0 0 8px #f59e0b;
-    }
-    .mfd-mode .mfd-led-off {
-      background: #1e293b;
-      box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
-    }
-    .mfd-mode .mfd-header-grid {
-      background: #0f172a;
-      border-bottom: 2px solid #22d3ee;
-    }
-    .mfd-mode .mfd-footer-grid {
-      background: #0f172a;
-      border-top: 2px solid #22d3ee;
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%239CA3AF'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.85rem center;
+      background-size: 1rem;
     }
   </style>
 </head>
-<body class="text-slate-100 min-h-screen flex flex-col antialiased transition-colors duration-300">
+<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- УВЕДОМЛЕНИЕ (TOAST) -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl backdrop-blur-md transition-all text-center"></div>
 
   <!-- ВЕРХНЯЯ ШАПКА -->
-  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur border-b border-slate-800 px-4 py-3 flex flex-col gap-2 transition-all duration-300" id="mainHeader">
-    <div class="flex items-center justify-between gap-2">
+  <header class="sticky top-0 z-30 bg-[#0F1115]/90 backdrop-blur-xl border-b border-[#272D3A]/80">
+    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 shrink-0 rounded-full bg-red-600 flex items-center justify-center font-black text-white text-base shadow-lg shadow-red-900/20" id="headerLogo">М</div>
+        <div class="w-8 h-8 shrink-0 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center font-extrabold text-white text-sm shadow-lg shadow-red-950/50">
+          М
+        </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-sm font-bold tracking-tight text-white uppercase truncate" id="headerTitle">ТЧ-21 «Нижегородское»</h1>
-            <span class="text-[10px] bg-cyan-500/10 text-cyan-400 font-semibold px-1.5 py-0.5 rounded border border-cyan-500/20 shrink-0">БКЛ</span>
+            <h1 class="text-sm font-bold tracking-tight text-gray-100 truncate">ТЧ-21 «Нижегородское»</h1>
+            <span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-sky-400/10 text-sky-400 border border-sky-400/20 shrink-0">БКЛ</span>
           </div>
-          <p class="text-[10px] text-slate-400 font-medium truncate" id="headerSubtitle">81-775/776/777 Москва-2020</p>
+          <p class="text-[11px] text-gray-400 truncate">81-775/776/777 Москва-2020</p>
         </div>
       </div>
 
-      <!-- ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМОВ (ПУЛЬТ / СТАНДАРТ) -->
-      <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-lg border border-slate-800 shrink-0">
-        <button id="toggleClassic" onclick="setThemeMode('classic')" class="px-2 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1 text-cyan-400 bg-slate-800 border border-slate-700/50">
-          📱 Стандарт
-        </button>
-        <button id="toggleMfd" onclick="setThemeMode('mfd')" class="px-2 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1 text-slate-400 hover:text-white">
-          📟 МФДУ
-        </button>
-      </div>
-    </div>
-
-    <!-- МФДУ СТАТУСНАЯ ПАНЕЛЬ ТЕЛЕМЕТРИИ (видна только в режиме МФДУ) -->
-    <div id="mfdTelemetry" class="hidden grid grid-cols-5 gap-1 text-[10px] bg-slate-950/80 p-1.5 rounded-md border border-slate-800 font-mono text-cyan-400">
-      <div class="flex flex-col items-center border-r border-slate-800/80">
-        <span class="text-slate-500 text-[8px]">САУ СКИФ</span>
-        <span class="font-bold text-emerald-400">М20 • РАБ</span>
-      </div>
-      <div class="flex flex-col items-center border-r border-slate-800/80">
-        <span class="text-slate-500 text-[8px]">НМ / ТМ</span>
-        <span class="font-bold text-amber-400" id="telemetryAir">7.4 / 5.1</span>
-      </div>
-      <div class="flex flex-col items-center border-r border-slate-800/80">
-        <span class="text-slate-500 text-[8px]">АКБ • БОРТ</span>
-        <span class="font-bold text-emerald-400">74.2 В</span>
-      </div>
-      <div class="flex flex-col items-center border-r border-slate-800/80">
-        <span class="text-slate-500 text-[8px]">СКОРОСТЬ</span>
-        <span class="font-bold text-cyan-300" id="telemetrySpeed">0 км/ч</span>
-      </div>
-      <div class="flex flex-col items-center">
-        <span class="text-slate-500 text-[8px]">ТОРМОЗ</span>
-        <span class="font-bold text-emerald-400" id="telemetryBrake">УДЕРЖ</span>
-      </div>
-    </div>
-
-    <!-- МФДУ БЛИНКЕРЫ / СИГНАЛЬНЫЕ ЛАМПЫ (только в режиме МФДУ) -->
-    <div id="mfdLamps" class="hidden flex items-center justify-between gap-1 text-[8px] font-bold font-mono">
-      <div class="flex-1 py-0.5 text-center rounded border border-emerald-950 text-emerald-400 flex items-center justify-center gap-1 bg-emerald-950/20">
-        <span class="w-1.5 h-1.5 rounded-full mfd-led-green"></span> АРС 2/6
-      </div>
-      <div class="flex-1 py-0.5 text-center rounded border border-emerald-950 text-emerald-400 flex items-center justify-center gap-1 bg-emerald-950/20" id="lampBrake">
-        <span class="w-1.5 h-1.5 rounded-full mfd-led-green"></span> ТБ
-      </div>
-      <div class="flex-1 py-0.5 text-center rounded border border-slate-800 text-slate-500 flex items-center justify-center gap-1 bg-slate-950" id="lampKaet">
-        <span class="w-1.5 h-1.5 rounded-full mfd-led-off"></span> КАЭТ
-      </div>
-      <div class="flex-1 py-0.5 text-center rounded border border-emerald-950 text-emerald-400 flex items-center justify-center gap-1 bg-emerald-950/20">
-        <span class="w-1.5 h-1.5 rounded-full mfd-led-green"></span> ДВЕРИ
-      </div>
-      <div class="flex-1 py-0.5 text-center rounded border border-emerald-950 text-emerald-400 flex items-center justify-center gap-1 bg-emerald-950/20">
-        <span class="w-1.5 h-1.5 rounded-full mfd-led-green"></span> СХЕМА
-      </div>
+      <button onclick="switchTab('database')" class="shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#181B22] border border-[#272D3A] text-[11px] font-medium text-gray-300 hover:border-gray-600 pressable" title="Статистика и база">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" id="headerSyncDot"></span>
+        <span class="font-mono tabular" id="headerAccuracy">0%</span>
+      </button>
     </div>
   </header>
 
   <!-- ОСНОВНОЙ КОНТЕНТ -->
-  <main class="flex-1 overflow-y-auto px-4 py-4 max-w-2xl mx-auto w-full pb-24">
+  <main class="flex-1 w-full max-w-xl mx-auto px-4 pt-4 main-pad-bottom">
 
-    <!-- ВКЛАДКА 1: ТЕСТЫ ПТЭ -->
-    <div id="tab-pte" class="tab-content space-y-4">
-      <div class="bg-slate-900 border border-slate-800/80 rounded-xl p-4 mfd-border">
-        <div class="flex items-center justify-between mb-3 gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xs bg-cyan-500/10 text-cyan-400 font-bold px-2 py-0.5 rounded border border-cyan-500/20" id="pteModeBadge">ПТЭ МЕТРО</span>
-            <span class="text-xs text-slate-400" id="pteCounter">Вопрос 0 из 0</span>
-          </div>
-          <button id="examToggleBtn" onclick="toggleExam()" class="text-xs text-amber-400 hover:text-amber-300 font-semibold bg-amber-500/10 hover:bg-amber-500/20 px-2.5 py-1 rounded-lg border border-amber-500/20 transition-all">
-            ⏱ Экзамен (20 в.)
-          </button>
-        </div>
+    <!-- ==================== ВКЛАДКА 1: ПТЭ ТЕСТЫ ==================== -->
+    <section id="tab-pte" class="tab-content space-y-3.5">
 
-        <div class="h-1.5 bg-slate-950 rounded-full overflow-hidden mb-4">
-          <div id="pteProgress" class="h-full bg-cyan-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-
-        <div class="mb-4">
-          <h2 class="font-bold text-slate-100 text-base leading-snug" id="pteQuestion">Загрузка вопросов...</h2>
-        </div>
-
-        <div class="space-y-2.5" id="pteAnswers"></div>
-
-        <!-- Кнопка Проверить / Далее -->
-        <button id="pteNextBtn" onclick="nextPteQuestion()" class="w-full mt-4 bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-cyan-900/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:pointer-events-none" disabled>
-          <span>Проверить</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"></path></svg>
+      <!-- Переключатель подрежимов ПТЭ -->
+      <div class="grid grid-cols-3 gap-1.5 bg-[#181B22] p-1 rounded-xl border border-[#272D3A]">
+        <button id="submode-training" onclick="setPteMode('training')" class="py-2 px-2 rounded-lg text-xs font-semibold transition-all pressable">
+          Тренировка
         </button>
+        <button id="submode-exam" onclick="setPteMode('exam')" class="py-2 px-2 rounded-lg text-xs font-semibold transition-all pressable">
+          Экзамен (20)
+        </button>
+        <button id="submode-mistakes" onclick="setPteMode('mistakes')" class="py-2 px-2 rounded-lg text-xs font-semibold transition-all pressable flex items-center justify-center gap-1">
+          <span>Ошибки</span>
+          <span id="mistakesBadge" class="hidden px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-red-500/20 text-red-400">0</span>
+        </button>
+      </div>
 
-        <!-- Блок пояснения -->
-        <div id="pteExplanationBox" class="hidden mt-4 p-3.5 bg-slate-950 rounded-xl border border-slate-800 text-xs leading-relaxed text-slate-300">
-          <div class="font-bold text-cyan-400 mb-1 flex items-center gap-1">
-            <span>ℹ️ Пояснение:</span>
+      <!-- Карточка активного вопроса ПТЭ -->
+      <div id="pteQuestionCard" class="bg-[#181B22] border border-[#272D3A] rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+        <!-- Полоса прогресса по верхнему краю -->
+        <div class="h-1 bg-[#0F1115] w-full">
+          <div id="pteProgress" class="h-full bg-sky-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="p-4 sm:p-5">
+          <!-- Метаданные вопроса -->
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <div class="flex items-center gap-2">
+              <span id="pteModeBadge" class="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-sky-400/10 text-sky-400 border border-sky-400/20">ПТЭ</span>
+              <span id="pteCounter" class="text-xs font-mono tabular text-gray-400">0 / 0</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-mono tabular">
+              <span class="text-emerald-400" id="pteSessionCorrect">✓ 0</span>
+              <span class="text-red-400" id="pteSessionWrong">✕ 0</span>
+            </div>
           </div>
-          <p id="pteExplanationText"></p>
+
+          <!-- Текст вопроса -->
+          <h2 id="pteQuestion" class="text-[15px] sm:text-base font-semibold text-gray-100 leading-relaxed mb-4">
+            Загрузка вопросов...
+          </h2>
+
+          <!-- Варианты ответа -->
+          <div id="pteAnswers" class="space-y-2.5"></div>
+
+          <!-- Блок пояснения -->
+          <div id="pteExplanationBox" class="hidden mt-4 p-3.5 rounded-xl bg-[#0F1115] border border-[#272D3A] text-xs leading-relaxed text-gray-300 animate-fade-up">
+            <div class="font-semibold text-sky-400 mb-1 flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>Пояснение</span>
+            </div>
+            <p id="pteExplanationText"></p>
+          </div>
+
+          <!-- Панель кнопок действий -->
+          <div class="flex items-center gap-2.5 mt-5">
+            <button id="ptePrevBtn" onclick="prevPteQuestion()" class="hidden px-3.5 py-3 rounded-xl bg-[#1F242E] hover:bg-[#272D3A] border border-[#272D3A] text-gray-300 text-xs font-semibold pressable shrink-0" title="Предыдущий вопрос">
+              ←
+            </button>
+            <button id="pteNextBtn" onclick="nextPteQuestion()" disabled class="flex-1 py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-[#0F1115] font-bold text-sm flex items-center justify-center gap-2 pressable disabled:opacity-40 disabled:pointer-events-none shadow-lg shadow-sky-500/10">
+              <span>Проверить</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- ВКЛАДКА 2: АВАРИЙНЫЕ СИТУАЦИИ -->
-    <div id="tab-scenarios" class="tab-content hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800/80 rounded-xl p-4 mfd-border">
-        <div class="flex flex-col gap-2 mb-4">
-          <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Выберите аварийную ситуацию:</label>
-          <select id="scenarioSelector" onchange="loadScenario(this.value)" class="w-full bg-slate-950 text-slate-100 border border-slate-800 rounded-xl py-2.5 px-3 text-sm focus:outline-none focus:border-cyan-500"></select>
+      <!-- Экран явного завершения теста ПТЭ / Экзамена / Ошибок -->
+      <div id="pteResultCard" class="hidden bg-[#181B22] border border-[#272D3A] rounded-2xl p-5 shadow-xl shadow-black/20 animate-fade-up">
+        <div class="text-center pb-4 border-b border-[#272D3A]">
+          <div id="pteResultIcon" class="w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center text-2xl"></div>
+          <span id="pteResultBadge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2"></span>
+          <h2 id="pteResultTitle" class="text-lg font-bold text-gray-100"></h2>
+          <p id="pteResultSubtitle" class="text-xs text-gray-400 mt-1"></p>
         </div>
 
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs bg-red-500/10 text-red-400 font-bold px-2 py-0.5 rounded border border-red-500/20" id="scenarioTag">АВАРИЙНЫЙ РЕЖИМ</span>
-          <span class="text-xs font-mono text-cyan-400" id="scenarioStepCounter">Шаг 0 из 0</span>
-        </div>
-
-        <div class="h-1.5 bg-slate-950 rounded-full overflow-hidden mb-4">
-          <div id="scenarioProgress" class="h-full bg-red-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-
-        <div class="mb-4">
-          <span class="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Текущая ситуация:</span>
-          <h2 class="font-bold text-slate-100 text-base leading-snug mt-1" id="scenarioTitle">Загрузите базу на вкладке «База»</h2>
-          <p class="text-xs text-slate-400 mt-1" id="scenarioPrompt">Выберите верное следующее действие:</p>
-        </div>
-
-        <!-- Пройденные шаги -->
-        <div id="scenarioCompletedSteps" class="hidden mb-4 space-y-1.5"></div>
-
-        <!-- Кнопки вариантов -->
-        <div class="space-y-2.5" id="scenarioAnswers"></div>
-
-        <!-- Пояснение -->
-        <div id="scenarioExplanationBox" class="hidden mt-4 p-3.5 bg-slate-950 rounded-xl border border-slate-800 text-xs leading-relaxed text-slate-300">
-          <div class="font-bold text-amber-400 mb-1 flex items-center gap-1">
-            <span>💡 Комментарий к шагу:</span>
+        <div class="grid grid-cols-3 gap-2 my-4 text-center">
+          <div class="bg-[#0F1115] border border-[#272D3A] rounded-xl p-3">
+            <div class="text-[11px] text-gray-400">Верно</div>
+            <div id="resCorrect" class="text-lg font-mono font-bold text-emerald-400 tabular mt-0.5">0</div>
           </div>
-          <p id="scenarioExplanationText"></p>
-        </div>
-      </div>
-    </div>
-
-    <!-- ВКЛАДКА 3: ПРИЁМКА / ЛИНИЯ (РЕГЛАМЕНТЫ) -->
-    <div id="tab-procedures" class="tab-content hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800/80 rounded-xl p-4 mfd-border">
-        <div class="flex flex-col gap-2 mb-4">
-          <label class="text-xs font-bold text-slate-400 uppercase tracking-wider">Выберите процедуру / регламент:</label>
-          <select id="procedureSelector" onchange="loadProcedure(this.value)" class="w-full bg-slate-950 text-slate-100 border border-slate-800 rounded-xl py-2.5 px-3 text-sm focus:outline-none focus:border-cyan-500"></select>
-        </div>
-
-        <div class="flex items-center justify-between mb-3">
-          <span class="text-xs bg-emerald-500/10 text-emerald-400 font-bold px-2 py-0.5 rounded border border-emerald-500/20" id="procedureTag">ПРИЁМКА / СДАЧА</span>
-          <span class="text-xs font-mono text-cyan-400" id="procedureStepCounter">Шаг 0 из 0</span>
-        </div>
-
-        <div class="h-1.5 bg-slate-950 rounded-full overflow-hidden mb-4">
-          <div id="procedureProgress" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-
-        <div class="mb-4">
-          <span class="text-[10px] text-slate-500 uppercase tracking-wider font-bold">Регламент:</span>
-          <h2 class="font-bold text-slate-100 text-base leading-snug mt-1" id="procedureTitle">Загрузите базу на вкладке «База»</h2>
-          <p class="text-xs text-slate-400 mt-1" id="procedurePrompt">Выберите верное следующее действие:</p>
-        </div>
-
-        <!-- Пройденные шаги -->
-        <div id="procedureCompletedSteps" class="hidden mb-4 space-y-1.5"></div>
-
-        <!-- Кнопки вариантов -->
-        <div class="space-y-2.5" id="procedureAnswers"></div>
-
-        <!-- Пояснение -->
-        <div id="procedureExplanationBox" class="hidden mt-4 p-3.5 bg-slate-950 rounded-xl border border-slate-800 text-xs leading-relaxed text-slate-300">
-          <div class="font-bold text-emerald-400 mb-1 flex items-center gap-1">
-            <span>⚙️ Норматив / Контроль:</span>
+          <div class="bg-[#0F1115] border border-[#272D3A] rounded-xl p-3">
+            <div class="text-[11px] text-gray-400">Ошибок</div>
+            <div id="resWrong" class="text-lg font-mono font-bold text-red-400 tabular mt-0.5">0</div>
           </div>
-          <p id="procedureExplanationText"></p>
+          <div class="bg-[#0F1115] border border-[#272D3A] rounded-xl p-3">
+            <div class="text-[11px] text-gray-400">Точность</div>
+            <div id="resPercent" class="text-lg font-mono font-bold text-sky-400 tabular mt-0.5">0%</div>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <!-- ВКЛАДКА 4: БАЗА И СИНХРОНИЗАЦИЯ -->
-    <div id="tab-database" class="tab-content hidden space-y-4">
-      <div class="bg-slate-900 border border-slate-800/80 rounded-xl p-4 mfd-border">
-        <h2 class="font-bold text-base text-slate-100 mb-3">Синхронизация базы</h2>
+        <!-- Разбор допущенных ошибок в этой сессии -->
+        <div id="pteResultMistakesWrap" class="hidden mb-4">
+          <div class="text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Разбор ошибок</div>
+          <div id="pteResultMistakesList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
 
-        <div class="space-y-3">
-          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs space-y-1">
-            <div class="flex justify-between"><span class="text-slate-400">ПТЭ (Тесты):</span> <span class="font-bold text-cyan-400" id="countPte">0</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">Аварийки (Scenarios):</span> <span class="font-bold text-red-400" id="countScenarios">0</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">Регламенты (Procedures):</span> <span class="font-bold text-emerald-400" id="countProcedures">0</span></div>
-            <div class="flex justify-between pt-1.5 mt-1.5 border-t border-slate-800/80"><span class="text-slate-400">Последнее обновление:</span> <span class="font-mono text-slate-300" id="lastUpdated">-</span></div>
-          </div>
-
-          <div class="space-y-1.5">
-            <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ID Google Таблицы:</label>
-            <input type="text" id="sheetsIdInput" value="137Zj2z5FfZ44agYvc-K_MSjLoPBO3SUjHegzy7arecs" class="w-full bg-slate-950 text-slate-100 border border-slate-800 rounded-xl py-2 px-3 text-xs focus:outline-none focus:border-cyan-500 font-mono" />
-          </div>
-
-          <button onclick="syncFromGoogleSheets()" id="syncBtn" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all">
-            <span>🔄 Обновить базу из Google Таблицы</span>
+        <!-- Кнопки после завершения -->
+        <div class="flex flex-col gap-2">
+          <button id="resRetryMistakesBtn" onclick="setPteMode('mistakes')" class="hidden w-full py-3 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-400 font-semibold text-sm pressable">
+            Разобрать ошибки
+          </button>
+          <button id="resRestartBtn" onclick="restartCurrentPteMode()" class="w-full py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-[#0F1115] font-bold text-sm pressable">
+            Пройти заново
+          </button>
+          <button id="resToTrainingBtn" onclick="setPteMode('training')" class="hidden w-full py-2.5 px-4 rounded-xl bg-[#1F242E] hover:bg-[#272D3A] border border-[#272D3A] text-gray-300 font-semibold text-xs pressable">
+            Вернуться к тренировке
           </button>
         </div>
       </div>
 
-      <!-- СТАТИСТИКА -->
-      <div class="bg-slate-900 border border-slate-800/80 rounded-xl p-4 mfd-border">
-        <h2 class="font-bold text-base text-slate-100 mb-3">Статистика обучения</h2>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-            <span class="text-slate-500">Верно в ПТЭ</span>
-            <div class="text-lg font-bold text-emerald-400 mt-1" id="statPteCorrect">0 / 0</div>
-          </div>
-          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-            <span class="text-slate-500">Пройдено авариек</span>
-            <div class="text-lg font-bold text-red-400 mt-1" id="statScenariosDone">0</div>
-          </div>
-          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-            <span class="text-slate-500">Пройдено регламентов</span>
-            <div class="text-lg font-bold text-cyan-400 mt-1" id="statProceduresDone">0</div>
-          </div>
-          <div class="bg-slate-950 p-3 rounded-xl border border-slate-800">
-            <span class="text-slate-500">Уровень точности</span>
-            <div class="text-lg font-bold text-amber-400 mt-1" id="statAccuracy">0%</div>
-          </div>
-        </div>
-        <button onclick="resetStats()" class="w-full mt-3 text-xs text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/20 py-2 rounded-lg border border-red-500/20 transition-all text-center">
-          Сбросить всю статистику
+      <!-- Пустое состояние для режима "Ошибки" -->
+      <div id="pteEmptyMistakes" class="hidden bg-[#181B22] border border-[#272D3A] rounded-2xl p-6 text-center animate-fade-up">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-xl">✓</div>
+        <h3 class="text-base font-bold text-gray-100">Ошибок нет</h3>
+        <p class="text-xs text-gray-400 mt-1 mb-4">Все сложные вопросы разобраны или база ещё не пройдена.</p>
+        <button onclick="setPteMode('training')" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-[#0F1115] font-bold text-xs pressable">
+          Перейти к тренировке
         </button>
       </div>
-    </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 2: АВАРИЙНЫЕ СИТУАЦИИ ==================== -->
+    <section id="tab-scenarios" class="tab-content hidden space-y-3.5">
+      <div class="bg-[#181B22] border border-[#272D3A] rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+        <div class="h-1 bg-[#0F1115] w-full">
+          <div id="scenarioProgress" class="h-full bg-amber-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="p-4 sm:p-5">
+          <!-- Выбор сценария -->
+          <div class="mb-4">
+            <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Аварийная ситуация</label>
+            <select id="scenarioSelector" onchange="loadScenario(this.value)" class="w-full bg-[#0F1115] text-gray-100 border border-[#272D3A] rounded-xl py-2.5 pl-3 pr-9 text-xs sm:text-sm font-medium focus:outline-none focus:border-amber-500 transition-colors"></select>
+          </div>
+
+          <!-- Статус шага -->
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="scenarioTag" class="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20">АВАРИЯ</span>
+            <div class="flex items-center gap-2">
+              <button id="scenarioStepBackBtn" onclick="stepBackScenario()" class="hidden text-[11px] text-gray-400 hover:text-gray-200 px-2 py-0.5 rounded-md bg-[#1F242E] border border-[#272D3A] pressable">← Шаг назад</button>
+              <span id="scenarioStepCounter" class="text-xs font-mono tabular text-amber-400">Шаг 0 / 0</span>
+            </div>
+          </div>
+
+          <!-- Заголовок вводной -->
+          <div class="mb-4">
+            <h2 id="scenarioTitle" class="text-[15px] sm:text-base font-bold text-gray-100 leading-snug">Загрузите базу на вкладке «База»</h2>
+            <p id="scenarioPrompt" class="text-xs text-gray-400 mt-1">Выберите верное следующее действие:</p>
+          </div>
+
+          <!-- Лента выполненных шагов -->
+          <div id="scenarioCompletedSteps" class="hidden mb-4 space-y-1.5"></div>
+
+          <!-- Варианты шага -->
+          <div id="scenarioAnswers" class="space-y-2.5"></div>
+
+          <!-- Комментарий к текущему шагу -->
+          <div id="scenarioExplanationBox" class="hidden mt-4 p-3.5 rounded-xl border text-xs leading-relaxed animate-fade-up">
+            <p id="scenarioExplanationText"></p>
+          </div>
+
+          <!-- Явная карточка завершения аварийки -->
+          <div id="scenarioFinishBox" class="hidden mt-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 animate-fade-up">
+            <div class="flex items-start gap-3 mb-3.5">
+              <div class="w-9 h-9 shrink-0 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-base">✓</div>
+              <div>
+                <div class="text-sm font-bold text-emerald-300">Алгоритм выполнен полностью</div>
+                <div id="scenarioFinishMeta" class="text-xs text-gray-300 mt-0.5"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="loadScenario(currentScenarioId)" class="px-3.5 py-2.5 rounded-xl bg-[#1F242E] hover:bg-[#272D3A] border border-[#272D3A] text-gray-200 text-xs font-semibold pressable">
+                Повторить
+              </button>
+              <button id="scenarioNextItemBtn" onclick="loadNextScenario()" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0F1115] text-xs font-bold pressable">
+                Следующая ситуация →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 3: ПРИЁМКА / ЛИНИЯ ==================== -->
+    <section id="tab-procedures" class="tab-content hidden space-y-3.5">
+      <div class="bg-[#181B22] border border-[#272D3A] rounded-2xl overflow-hidden shadow-xl shadow-black/20">
+        <div class="h-1 bg-[#0F1115] w-full">
+          <div id="procedureProgress" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="p-4 sm:p-5">
+          <!-- Выбор регламента -->
+          <div class="mb-4">
+            <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Регламент / процедура</label>
+            <select id="procedureSelector" onchange="loadProcedure(this.value)" class="w-full bg-[#0F1115] text-gray-100 border border-[#272D3A] rounded-xl py-2.5 pl-3 pr-9 text-xs sm:text-sm font-medium focus:outline-none focus:border-emerald-500 transition-colors"></select>
+          </div>
+
+          <!-- Статус шага -->
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span id="procedureTag" class="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">РЕГЛАМЕНТ</span>
+            <div class="flex items-center gap-2">
+              <button id="procedureStepBackBtn" onclick="stepBackProcedure()" class="hidden text-[11px] text-gray-400 hover:text-gray-200 px-2 py-0.5 rounded-md bg-[#1F242E] border border-[#272D3A] pressable">← Шаг назад</button>
+              <span id="procedureStepCounter" class="text-xs font-mono tabular text-emerald-400">Шаг 0 / 0</span>
+            </div>
+          </div>
+
+          <!-- Заголовок -->
+          <div class="mb-4">
+            <h2 id="procedureTitle" class="text-[15px] sm:text-base font-bold text-gray-100 leading-snug">Загрузите базу на вкладке «База»</h2>
+            <p id="procedurePrompt" class="text-xs text-gray-400 mt-1">Выберите верное следующее действие:</p>
+          </div>
+
+          <!-- Лента выполненных шагов -->
+          <div id="procedureCompletedSteps" class="hidden mb-4 space-y-1.5"></div>
+
+          <!-- Варианты шага -->
+          <div id="procedureAnswers" class="space-y-2.5"></div>
+
+          <!-- Комментарий -->
+          <div id="procedureExplanationBox" class="hidden mt-4 p-3.5 rounded-xl border text-xs leading-relaxed animate-fade-up">
+            <p id="procedureExplanationText"></p>
+          </div>
+
+          <!-- Явная карточка завершения регламента -->
+          <div id="procedureFinishBox" class="hidden mt-4 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 animate-fade-up">
+            <div class="flex items-start gap-3 mb-3.5">
+              <div class="w-9 h-9 shrink-0 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-base">✓</div>
+              <div>
+                <div class="text-sm font-bold text-emerald-300">Регламент пройден полностью</div>
+                <div id="procedureFinishMeta" class="text-xs text-gray-300 mt-0.5"></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="loadProcedure(currentProcedureId)" class="px-3.5 py-2.5 rounded-xl bg-[#1F242E] hover:bg-[#272D3A] border border-[#272D3A] text-gray-200 text-xs font-semibold pressable">
+                Повторить
+              </button>
+              <button id="procedureNextItemBtn" onclick="loadNextProcedure()" class="flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0F1115] text-xs font-bold pressable">
+                Следующий регламент →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВКЛАДКА 4: БАЗА И СТАТИСТИКА ==================== -->
+    <section id="tab-database" class="tab-content hidden space-y-3.5">
+
+      <!-- Блок статистики -->
+      <div class="bg-[#181B22] border border-[#272D3A] rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between mb-3.5">
+          <h2 class="text-sm font-bold text-gray-100 uppercase tracking-wide">Статистика</h2>
+          <span class="text-xs font-mono text-gray-400" id="statSummaryBadge">Общий прогресс</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-[#0F1115] border border-[#272D3A] rounded-xl p-3">
+            <div class="text-[11px] text-gray-400">Верно в ПТЭ</div>
+            <div class="text-lg font-mono font-bold text-sky-400 tabular mt-1" id="statPteCorrect">0 / 0</div>
+          </div>
+          <div class="bg-[#0F1115] border border-[#272D3A] rounded-xl p-3">
+            <div class="text-[11px] text-gray-400">Точность</div>
+            <div class="text-lg font-mono font-bold text-emerald-400 tabular mt-1" id="statAccuracy">0%</div>
+          </div>
+          <div class="bg-[#0F1115] border border-[#272D3A] rounded-xl p-3">
+            <div class="text-[11px] text-gray-400">Пройдено авариек</div>
+            <div class="text-lg font-mono font-bold text-amber-400 tabular mt-1" id="statScenariosDone">0</div>
+          </div>
+          <div class="bg-[#0F1115] border border-[#272D3A] rounded-xl p-3">
+            <div class="text-[11px] text-gray-400">Пройдено регламентов</div>
+            <div class="text-lg font-mono font-bold text-emerald-400 tabular mt-1" id="statProceduresDone">0</div>
+          </div>
+        </div>
+
+        <button onclick="resetStats()" class="w-full mt-3.5 py-2.5 rounded-xl text-xs font-semibold text-red-400 hover:text-red-300 bg-red-500/10 hover:bg-red-500/15 border border-red-500/20 pressable">
+          Сбросить статистику и список ошибок
+        </button>
+      </div>
+
+      <!-- Блок синхронизации Google Таблицы -->
+      <div class="bg-[#181B22] border border-[#272D3A] rounded-2xl p-4 sm:p-5">
+        <h2 class="text-sm font-bold text-gray-100 uppercase tracking-wide mb-3.5">База вопросов</h2>
+
+        <div class="bg-[#0F1115] border border-[#272D3A] rounded-xl p-3.5 text-xs space-y-2 mb-4">
+          <div class="flex justify-between items-center">
+            <span class="text-gray-400">ПТЭ (Тесты)</span>
+            <span class="font-mono font-bold text-sky-400 tabular" id="countPte">0</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-gray-400">Аварийные ситуации</span>
+            <span class="font-mono font-bold text-amber-400 tabular" id="countScenarios">0</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-gray-400">Регламенты приёмки</span>
+            <span class="font-mono font-bold text-emerald-400 tabular" id="countProcedures">0</span>
+          </div>
+          <div class="flex justify-between items-center pt-2 border-t border-[#272D3A]">
+            <span class="text-gray-400">Обновлено</span>
+            <span class="font-mono text-gray-300 text-[11px]" id="lastUpdated">—</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 mb-3.5">
+          <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider">ID Google Таблицы</label>
+          <input type="text" id="sheetsIdInput" value="137Zj2z5FfZ44agYvc-K_MSjLoPBO3SUjHegzy7arecs" class="w-full bg-[#0F1115] text-gray-100 border border-[#272D3A] rounded-xl py-2.5 px-3 text-xs font-mono focus:outline-none focus:border-sky-400 transition-colors" />
+        </div>
+
+        <button onclick="syncFromGoogleSheets()" id="syncBtn" class="w-full py-3 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-[#0F1115] font-bold text-sm flex items-center justify-center gap-2 pressable shadow-lg shadow-sky-500/10">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Обновить из Google Таблицы</span>
+        </button>
+      </div>
+    </section>
 
   </main>
 
-  <!-- НИЖНЕЕ МЕНЮ НАВИГАЦИИ -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur border-t border-slate-800 transition-all duration-300" id="mainFooter">
-    <div class="max-w-2xl mx-auto flex items-center justify-around py-2.5 px-2">
-      <button onclick="switchTab('pte')" id="nav-pte" class="flex flex-col items-center gap-1 text-cyan-400 flex-1 py-1">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-        <span class="text-[9px] font-bold tracking-tight">ПТЭ Тесты</span>
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#0F1115]/95 backdrop-blur-xl border-t border-[#272D3A] safe-bottom">
+    <div class="max-w-xl mx-auto grid grid-cols-4 px-2 pt-2">
+      <button onclick="switchTab('pte')" id="nav-pte" class="flex flex-col items-center gap-1 py-1 text-sky-400 pressable">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span class="text-[10px] font-semibold">ПТЭ</span>
       </button>
 
-      <button onclick="switchTab('scenarios')" id="nav-scenarios" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 flex-1 py-1">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-        <span class="text-[9px] font-bold tracking-tight">Аварийки</span>
+      <button onclick="switchTab('scenarios')" id="nav-scenarios" class="flex flex-col items-center gap-1 py-1 text-gray-400 hover:text-gray-200 pressable">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span class="text-[10px] font-semibold">Аварийки</span>
       </button>
 
-      <button onclick="switchTab('procedures')" id="nav-procedures" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 flex-1 py-1">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
-        <span class="text-[9px] font-bold tracking-tight">Приёмка / Линия</span>
+      <button onclick="switchTab('procedures')" id="nav-procedures" class="flex flex-col items-center gap-1 py-1 text-gray-400 hover:text-gray-200 pressable">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span class="text-[10px] font-semibold">Приёмка</span>
       </button>
 
-      <button onclick="switchTab('database')" id="nav-database" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 flex-1 py-1">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
-        <span class="text-[9px] font-bold tracking-tight">База</span>
+      <button onclick="switchTab('database')" id="nav-database" class="flex flex-col items-center gap-1 py-1 text-gray-400 hover:text-gray-200 pressable">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+        <span class="text-[10px] font-semibold">База</span>
       </button>
     </div>
   </nav>
 
-  <!-- Скрипт Логики -->
   <script>
+    // ==================== СОСТОЯНИЕ ПРИЛОЖЕНИЯ ====================
     let db = {
       pte: [],
       scenarios: {},
       procedures: {},
-      stats: { pteCorrect: 0, pteTotal: 0, scenariosDone: 0, proceduresDone: 0, totalAttempts: 0, correctAttempts: 0 },
-      lastUpdated: '-'
+      stats: {
+        pteCorrect: 0,
+        pteTotal: 0,
+        scenariosDone: 0,
+        proceduresDone: 0,
+        totalAttempts: 0,
+        correctAttempts: 0
+      },
+      lastUpdated: '—'
     };
 
-    let currentPteIndex = 0;
-    let currentPteSelected = null;
-    let isPteAnswered = false;
+    // Сохраняемый прогресс: ошибки ПТЭ и пройденные ID авариек/регламентов
+    let mistakeIds = new Set();
+    let completedScenarios = new Set();
+    let completedProcedures = new Set();
 
-    // Режим экзамена
-    let isExamMode = false;
-    let examQuestions = [];
-    let examCorrect = 0;
+    // Состояние ПТЭ
+    let pteMode = 'training'; // 'training' | 'exam' | 'mistakes'
+    let pteList = [];
+    let pteIndex = 0;
+    let pteSelected = null;
+    let pteAnswered = false;
+    let pteHistory = []; // { selected, answered, isCorrect } по индексу
+    let pteSessionCorrect = 0;
+    let pteSessionWrong = 0;
+    let pteSessionMistakes = [];
 
-    let currentScenarioId = "";
+    // Состояние Авариек
+    let currentScenarioId = '';
     let currentScenarioStep = 1;
     let isScenarioComplete = false;
+    let isScenarioTransitioning = false;
+    let scenarioErrorsInRun = 0;
 
-    let currentProcedureId = "";
+    // Состояние Регламентов
+    let currentProcedureId = '';
     let currentProcedureStep = 1;
     let isProcedureComplete = false;
+    let isProcedureTransitioning = false;
+    let procedureErrorsInRun = 0;
 
+    let toastTimer = null;
+
+    // ==================== ИНИЦИАЛИЗАЦИЯ ====================
     window.addEventListener('DOMContentLoaded', () => {
       loadLocalData();
-      applyThemeMode(localStorage.getItem('themeMode') || 'classic');
       switchTab('pte');
     });
 
-    // УПРАВЛЕНИЕ РЕЖИМАМИ (СТАНДАРТ / МФДУ ПУЛЬТ)
-    function setThemeMode(mode) {
-      localStorage.setItem('themeMode', mode);
-      applyThemeMode(mode);
-    }
-
-    function applyThemeMode(mode) {
-      const btnClassic = document.getElementById('toggleClassic');
-      const btnMfd = document.getElementById('toggleMfd');
-      const mfdTelemetry = document.getElementById('mfdTelemetry');
-      const mfdLamps = document.getElementById('mfdLamps');
-      const mainHeader = document.getElementById('mainHeader');
-      const mainFooter = document.getElementById('mainFooter');
-
-      if (mode === 'mfd') {
-        document.documentElement.classList.add('mfd-mode');
-        btnClassic.className = "px-2 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1 text-slate-400 hover:text-white";
-        btnMfd.className = "px-2 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1 text-cyan-300 bg-slate-900 border border-cyan-500/30 font-mono shadow-[0_0_8px_rgba(0,240,255,0.15)]";
-
-        mfdTelemetry.classList.remove('hidden');
-        mfdLamps.classList.remove('hidden');
-
-        mainHeader.classList.add('mfd-header-grid');
-        mainFooter.classList.add('mfd-footer-grid');
-
-        document.getElementById('headerLogo').className = "w-8 h-8 shrink-0 rounded bg-cyan-950 border border-cyan-500/40 flex items-center justify-center font-bold text-cyan-400 text-[10px] font-mono";
-        document.getElementById('headerLogo').innerText = "МФДУ";
-        document.getElementById('headerTitle').className = "text-xs font-bold font-mono tracking-tight text-cyan-300 uppercase truncate";
-        document.getElementById('headerTitle').innerText = "САУ СКИФ-М20 • ТЧ-21";
-      } else {
-        document.documentElement.classList.remove('mfd-mode');
-        btnClassic.className = "px-2 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1 text-cyan-400 bg-slate-800 border border-slate-700/50";
-        btnMfd.className = "px-2 py-1 text-[11px] font-semibold rounded-md transition-all flex items-center gap-1 text-slate-400 hover:text-white";
-
-        mfdTelemetry.classList.add('hidden');
-        mfdLamps.classList.add('hidden');
-
-        mainHeader.classList.remove('mfd-header-grid');
-        mainFooter.classList.remove('mfd-footer-grid');
-
-        document.getElementById('headerLogo').className = "w-8 h-8 shrink-0 rounded-full bg-red-600 flex items-center justify-center font-black text-white text-base shadow-lg shadow-red-900/20";
-        document.getElementById('headerLogo').innerText = "М";
-        document.getElementById('headerTitle').className = "text-sm font-bold tracking-tight text-white uppercase truncate";
-        document.getElementById('headerTitle').innerText = "ТЧ-21 «Нижегородское»";
-      }
-
-      renderPte();
-      if (currentScenarioId) renderScenario();
-      if (currentProcedureId) renderProcedure();
+    function showToast(message, type = 'info') {
+      const el = document.getElementById('toast');
+      const styles = {
+        info: 'bg-[#181B22]/95 border-sky-400/40 text-sky-300',
+        success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-300',
+        error: 'bg-red-950/95 border-red-500/40 text-red-300',
+      };
+      el.className = `fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl backdrop-blur-md text-center animate-fade-up ${styles[type] || styles.info}`;
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
       document.getElementById(`tab-${tabId}`).classList.remove('hidden');
 
+      const activeColors = {
+        pte: 'text-sky-400',
+        scenarios: 'text-amber-400',
+        procedures: 'text-emerald-400',
+        database: 'text-sky-400',
+      };
+
       ['pte', 'scenarios', 'procedures', 'database'].forEach(btn => {
         const el = document.getElementById(`nav-${btn}`);
         el.className = btn === tabId
-          ? "flex flex-col items-center gap-1 text-cyan-400 flex-1 py-1 font-bold"
-          : "flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200 flex-1 py-1";
+          ? `flex flex-col items-center gap-1 py-1 ${activeColors[btn]} pressable`
+          : 'flex flex-col items-center gap-1 py-1 text-gray-500 hover:text-gray-300 pressable';
       });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    // ==================== ХРАНИЛИЩЕ ====================
     function loadLocalData() {
-      const saved = localStorage.getItem('metro_db');
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          db = { ...db, ...parsed };
-        } catch(e) {
-          console.error("Ошибка чтения metro_db", e);
-        }
+      try {
+        const saved = localStorage.getItem('metro_db');
+        if (saved) db = { ...db, ...JSON.parse(saved) };
+      } catch (e) { console.error(e); }
+
+      try {
+        const statsSaved = localStorage.getItem('metro_stats');
+        if (statsSaved) db.stats = { ...db.stats, ...JSON.parse(statsSaved) };
+      } catch (e) {}
+
+      try {
+        const savedMistakes = JSON.parse(localStorage.getItem('metro_mistakes') || '[]');
+        mistakeIds = new Set(savedMistakes.map(String));
+      } catch (e) {}
+
+      try {
+        completedScenarios = new Set(JSON.parse(localStorage.getItem('metro_done_scenarios') || '[]'));
+        completedProcedures = new Set(JSON.parse(localStorage.getItem('metro_done_procedures') || '[]'));
+      } catch (e) {}
+
+      const savedSheetId = localStorage.getItem('metro_sheet_id');
+      if (savedSheetId) {
+        document.getElementById('sheetsIdInput').value = savedSheetId;
       }
 
-      const statsSaved = localStorage.getItem('metro_stats');
-      if (statsSaved) {
-        try { db.stats = { ...db.stats, ...JSON.parse(statsSaved) }; } catch(e) {}
+      if (!db.pte || db.pte.length === 0) {
+        loadDemoData();
       }
 
       updateUIStats();
       initSelectors();
-
-      if (db.pte && db.pte.length > 0) {
-        renderPte();
-      } else {
-        loadDemoData();
-      }
+      setPteMode('training');
     }
 
     function saveLocalData() {
       localStorage.setItem('metro_db', JSON.stringify(db));
       localStorage.setItem('metro_stats', JSON.stringify(db.stats));
+      localStorage.setItem('metro_mistakes', JSON.stringify([...mistakeIds]));
+      localStorage.setItem('metro_done_scenarios', JSON.stringify([...completedScenarios]));
+      localStorage.setItem('metro_done_procedures', JSON.stringify([...completedProcedures]));
       updateUIStats();
     }
 
     function updateUIStats() {
-      document.getElementById('countPte').innerText = db.pte ? db.pte.length : 0;
-      document.getElementById('countScenarios').innerText = db.scenarios ? Object.keys(db.scenarios).length : 0;
-      document.getElementById('countProcedures').innerText = db.procedures ? Object.keys(db.procedures).length : 0;
-      document.getElementById('lastUpdated').innerText = db.lastUpdated || '-';
+      document.getElementById('countPte').textContent = db.pte ? db.pte.length : 0;
+      document.getElementById('countScenarios').textContent = db.scenarios ? Object.keys(db.scenarios).length : 0;
+      document.getElementById('countProcedures').textContent = db.procedures ? Object.keys(db.procedures).length : 0;
+      document.getElementById('lastUpdated').textContent = db.lastUpdated || '—';
 
-      document.getElementById('statPteCorrect').innerText = `${db.stats.pteCorrect} / ${db.stats.pteTotal}`;
-      document.getElementById('statScenariosDone').innerText = db.stats.scenariosDone || 0;
-      document.getElementById('statProceduresDone').innerText = db.stats.proceduresDone || 0;
+      document.getElementById('statPteCorrect').textContent = `${db.stats.pteCorrect} / ${db.stats.pteTotal}`;
+      document.getElementById('statScenariosDone').textContent = db.stats.scenariosDone || 0;
+      document.getElementById('statProceduresDone').textContent = db.stats.proceduresDone || 0;
 
-      const acc = db.stats.totalAttempts > 0 ? Math.round((db.stats.correctAttempts / db.stats.totalAttempts) * 100) : 0;
-      document.getElementById('statAccuracy').innerText = `${acc}%`;
-    }
+      const acc = db.stats.totalAttempts > 0
+        ? Math.round((db.stats.correctAttempts / db.stats.totalAttempts) * 100)
+        : 0;
+      document.getElementById('statAccuracy').textContent = `${acc}%`;
+      document.getElementById('headerAccuracy').textContent = `${acc}%`;
 
-    function initSelectors() {
-      const scSel = document.getElementById('scenarioSelector');
-      scSel.innerHTML = "";
-      if (db.scenarios && Object.keys(db.scenarios).length > 0) {
-        Object.keys(db.scenarios).forEach(id => {
-          const opt = document.createElement('option');
-          opt.value = id;
-          opt.textContent = `${id}. ${db.scenarios[id][0].title}`;
-          scSel.appendChild(opt);
-        });
-        currentScenarioId = Object.keys(db.scenarios)[0];
-        loadScenario(currentScenarioId);
-      }
-
-      const prSel = document.getElementById('procedureSelector');
-      prSel.innerHTML = "";
-      if (db.procedures && Object.keys(db.procedures).length > 0) {
-        Object.keys(db.procedures).forEach(id => {
-          const opt = document.createElement('option');
-          opt.value = id;
-          opt.textContent = db.procedures[id][0].title;
-          prSel.appendChild(opt);
-        });
-        currentProcedureId = Object.keys(db.procedures)[0];
-        loadProcedure(currentProcedureId);
+      // Бейдж количества ошибок
+      const mBadge = document.getElementById('mistakesBadge');
+      const mCount = mistakeIds.size;
+      if (mCount > 0) {
+        mBadge.textContent = mCount;
+        mBadge.classList.remove('hidden');
+      } else {
+        mBadge.classList.add('hidden');
       }
     }
 
-    // ЭКЗАМЕН ПТЭ (20 случайных вопросов)
-    function toggleExam() {
-      if (isExamMode) {
-        isExamMode = false;
-        currentPteIndex = 0;
-        currentPteSelected = null;
-        isPteAnswered = false;
-        document.getElementById('pteModeBadge').innerText = 'ПТЭ МЕТРО';
-        document.getElementById('examToggleBtn').innerText = '⏱ Экзамен (20 в.)';
-        renderPte();
-        return;
+    // ==================== ПТЭ: РЕЖИМЫ И ЛОГИКА ====================
+    function getQuestionKey(q, idx) {
+      return String(q.id || q.question || idx);
+    }
+
+    function setPteMode(mode) {
+      pteMode = mode;
+
+      // Стили вкладок подрежимов
+      const modeStyles = {
+        training: 'bg-sky-500/15 text-sky-400 border border-sky-500/30',
+        exam: 'bg-amber-500/15 text-amber-400 border border-amber-500/30',
+        mistakes: 'bg-red-500/15 text-red-400 border border-red-500/30',
+      };
+      ['training', 'exam', 'mistakes'].forEach(m => {
+        const btn = document.getElementById(`submode-${m}`);
+        const base = 'py-2 px-2 rounded-lg text-xs font-semibold transition-all pressable flex items-center justify-center gap-1';
+        btn.className = m === mode
+          ? `${base} ${modeStyles[m]}`
+          : `${base} text-gray-400 hover:text-gray-200 border border-transparent`;
+      });
+
+      restartCurrentPteMode();
+    }
+
+    function restartCurrentPteMode() {
+      pteIndex = 0;
+      pteSelected = null;
+      pteAnswered = false;
+      pteHistory = [];
+      pteSessionCorrect = 0;
+      pteSessionWrong = 0;
+      pteSessionMistakes = [];
+
+      document.getElementById('pteResultCard').classList.add('hidden');
+      document.getElementById('pteEmptyMistakes').classList.add('hidden');
+      document.getElementById('pteQuestionCard').classList.remove('hidden');
+
+      if (pteMode === 'training') {
+        pteList = [...(db.pte || [])];
+      } else if (pteMode === 'exam') {
+        pteList = [...(db.pte || [])].sort(() => 0.5 - Math.random()).slice(0, Math.min(20, (db.pte || []).length));
+      } else if (pteMode === 'mistakes') {
+        pteList = (db.pte || []).filter((q, idx) => mistakeIds.has(getQuestionKey(q, idx)));
+        if (pteList.length === 0) {
+          document.getElementById('pteQuestionCard').classList.add('hidden');
+          document.getElementById('pteEmptyMistakes').classList.remove('hidden');
+          return;
+        }
       }
-      if (!db.pte || db.pte.length === 0) return;
-      isExamMode = true;
-      examQuestions = [...db.pte].sort(() => 0.5 - Math.random()).slice(0, Math.min(20, db.pte.length));
-      examCorrect = 0;
-      currentPteIndex = 0;
-      currentPteSelected = null;
-      isPteAnswered = false;
-      document.getElementById('pteModeBadge').innerText = 'ЭКЗАМЕН';
-      document.getElementById('examToggleBtn').innerText = '✕ Выйти';
+
       renderPte();
     }
 
-    // ТЕСТЫ ПТЭ (ЛОГИКА)
     function renderPte() {
-      const list = isExamMode ? examQuestions : db.pte;
-      if (!list || list.length === 0) return;
-      const q = list[currentPteIndex];
+      if (!pteList || pteList.length === 0) {
+        document.getElementById('pteQuestion').textContent = 'Нет загруженных вопросов. Обновите базу на вкладке «База».';
+        document.getElementById('pteAnswers').innerHTML = '';
+        return;
+      }
 
-      document.getElementById('pteCounter').innerText = `Вопрос ${currentPteIndex + 1} из ${list.length}`;
-      document.getElementById('pteProgress').style.width = `${((currentPteIndex + 1) / list.length) * 100}%`;
-      document.getElementById('pteQuestion').innerText = q.question;
+      const q = pteList[pteIndex];
+      const hist = pteHistory[pteIndex];
+      if (hist) {
+        pteSelected = hist.selected;
+        pteAnswered = hist.answered;
+      }
 
+      // Цвет прогресс-бара и бейджа по режиму
+      const badge = document.getElementById('pteModeBadge');
+      const bar = document.getElementById('pteProgress');
+      if (pteMode === 'exam') {
+        badge.textContent = 'ЭКЗАМЕН';
+        badge.className = 'text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-400 border border-amber-500/25';
+        bar.className = 'h-full bg-amber-500 transition-all duration-300';
+      } else if (pteMode === 'mistakes') {
+        badge.textContent = 'ОШИБКИ';
+        badge.className = 'text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-red-500/15 text-red-400 border border-red-500/25';
+        bar.className = 'h-full bg-red-500 transition-all duration-300';
+      } else {
+        badge.textContent = 'ПТЭ';
+        badge.className = 'text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-sky-400/10 text-sky-400 border border-sky-400/20';
+        bar.className = 'h-full bg-sky-400 transition-all duration-300';
+      }
+
+      document.getElementById('pteCounter').textContent = `${pteIndex + 1} / ${pteList.length}`;
+      bar.style.width = `${((pteIndex + 1) / pteList.length) * 100}%`;
+      document.getElementById('pteSessionCorrect').textContent = `✓ ${pteSessionCorrect}`;
+      document.getElementById('pteSessionWrong').textContent = `✕ ${pteSessionWrong}`;
+      document.getElementById('pteQuestion').textContent = q.question;
+
+      // Варианты ответа
       const ansBox = document.getElementById('pteAnswers');
-      ansBox.innerHTML = "";
-
+      ansBox.innerHTML = '';
       const options = [q.opt1, q.opt2, q.opt3, q.opt4].filter(Boolean);
-      const isMfd = document.documentElement.classList.contains('mfd-mode');
 
       options.forEach((optText, idx) => {
         const btn = document.createElement('button');
         btn.onclick = () => selectPteOption(idx);
-        btn.disabled = isPteAnswered;
+        btn.disabled = pteAnswered;
 
-        let btnClass = "w-full text-left p-3.5 rounded-xl border transition-all text-xs flex items-start gap-3 ";
+        let cls = 'w-full text-left p-3.5 rounded-xl border text-[13px] leading-snug flex items-start gap-3 pressable ';
+        let badgeCls = 'w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0 mt-0.5 ';
 
-        if (isPteAnswered) {
+        if (pteAnswered) {
           if (idx === q.correctIdx) {
-            btnClass += isMfd
-              ? "bg-emerald-950/40 border-emerald-500 text-emerald-400 font-bold mfd-active-border"
-              : "bg-emerald-500/10 border-emerald-500 text-emerald-300 font-bold";
-          } else if (idx === currentPteSelected) {
-            btnClass += isMfd
-              ? "bg-red-950/40 border-red-500 text-red-400"
-              : "bg-red-500/10 border-red-500 text-red-300";
+            cls += 'bg-emerald-500/12 border-emerald-500/70 text-emerald-200 font-medium';
+            badgeCls += 'bg-emerald-500 text-[#0F1115]';
+          } else if (idx === pteSelected) {
+            cls += 'bg-red-500/12 border-red-500/70 text-red-200';
+            badgeCls += 'bg-red-500 text-white';
           } else {
-            btnClass += "bg-slate-950/40 border-slate-900 text-slate-500 opacity-60";
+            cls += 'bg-[#0F1115]/50 border-[#272D3A]/60 text-gray-500 opacity-65';
+            badgeCls += 'bg-[#1F242E] text-gray-500';
           }
         } else {
-          if (idx === currentPteSelected) {
-            btnClass += isMfd
-              ? "bg-cyan-950/60 border-cyan-400 text-cyan-300 font-bold mfd-active-border"
-              : "bg-cyan-500/10 border-cyan-500 text-cyan-300 font-bold shadow-lg shadow-cyan-500/5";
+          if (idx === pteSelected) {
+            cls += 'bg-sky-400/12 border-sky-400 text-sky-100 font-medium';
+            badgeCls += 'bg-sky-400 text-[#0F1115]';
           } else {
-            btnClass += isMfd
-              ? "bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-700"
-              : "bg-slate-950/50 border-slate-800/80 text-slate-300 hover:border-slate-700";
+            cls += 'bg-[#0F1115]/70 border-[#272D3A] text-gray-200 hover:border-gray-600';
+            badgeCls += 'bg-[#1F242E] text-gray-400';
           }
         }
 
-        btn.className = btnClass;
+        btn.className = cls;
 
-        const badge = document.createElement('span');
-        badge.className = `w-5 h-5 flex items-center justify-center rounded text-[10px] font-bold shrink-0 ${
-          isPteAnswered && idx === q.correctIdx ? 'bg-emerald-500 text-white' :
-          isPteAnswered && idx === currentPteSelected ? 'bg-red-500 text-white' :
-          idx === currentPteSelected ? 'bg-cyan-500 text-slate-950' : 'bg-slate-800 text-slate-400'
-        }`;
-        badge.innerText = String.fromCharCode(65 + idx);
+        const letter = document.createElement('span');
+        letter.className = badgeCls;
+        letter.textContent = String.fromCharCode(65 + idx);
 
         const textSpan = document.createElement('span');
-        textSpan.innerText = optText;
+        textSpan.textContent = optText;
 
-        btn.appendChild(badge);
+        btn.appendChild(letter);
         btn.appendChild(textSpan);
         ansBox.appendChild(btn);
       });
 
-      const nextBtn = document.getElementById('pteNextBtn');
-      nextBtn.disabled = currentPteSelected === null;
-      nextBtn.querySelector('span').innerText = isPteAnswered
-        ? (isExamMode && currentPteIndex === list.length - 1 ? "Завершить экзамен" : "Следующий вопрос")
-        : "Проверить";
+      // Кнопка «Назад»
+      const prevBtn = document.getElementById('ptePrevBtn');
+      if (pteIndex > 0) {
+        prevBtn.classList.remove('hidden');
+      } else {
+        prevBtn.classList.add('hidden');
+      }
 
+      // Кнопка «Проверить / Далее / Завершить»
+      const nextBtn = document.getElementById('pteNextBtn');
+      const isLast = pteIndex === pteList.length - 1;
+      nextBtn.disabled = pteSelected === null;
+
+      if (!pteAnswered) {
+        nextBtn.querySelector('span').textContent = 'Проверить';
+      } else if (isLast) {
+        nextBtn.querySelector('span').textContent = pteMode === 'exam' ? 'Завершить экзамен' : 'Завершить тест';
+      } else {
+        nextBtn.querySelector('span').textContent = 'Следующий вопрос';
+      }
+
+      // Пояснение
       const expBox = document.getElementById('pteExplanationBox');
-      if (isPteAnswered && q.explanation) {
-        document.getElementById('pteExplanationText').innerText = q.explanation;
+      if (pteAnswered && q.explanation) {
+        document.getElementById('pteExplanationText').textContent = q.explanation;
         expBox.classList.remove('hidden');
       } else {
         expBox.classList.add('hidden');
@@ -649,46 +791,245 @@
     }
 
     function selectPteOption(idx) {
-      if (isPteAnswered) return;
-      currentPteSelected = idx;
+      if (pteAnswered) return;
+      pteSelected = idx;
+      renderPte();
+    }
+
+    function prevPteQuestion() {
+      if (pteIndex <= 0) return;
+      pteIndex--;
+      const hist = pteHistory[pteIndex];
+      pteSelected = hist ? hist.selected : null;
+      pteAnswered = hist ? hist.answered : false;
       renderPte();
     }
 
     function nextPteQuestion() {
-      const list = isExamMode ? examQuestions : db.pte;
-      const q = list[currentPteIndex];
-      if (!isPteAnswered) {
-        isPteAnswered = true;
+      const q = pteList[pteIndex];
+      if (!q) return;
+
+      if (!pteAnswered) {
+        pteAnswered = true;
+        const isCorrect = pteSelected === q.correctIdx;
+        pteHistory[pteIndex] = { selected: pteSelected, answered: true, isCorrect };
+
         db.stats.pteTotal++;
         db.stats.totalAttempts++;
-        if (currentPteSelected === q.correctIdx) {
+
+        const qKey = getQuestionKey(q, pteIndex);
+        if (isCorrect) {
           db.stats.pteCorrect++;
           db.stats.correctAttempts++;
-          if (isExamMode) examCorrect++;
+          pteSessionCorrect++;
+          if (pteMode === 'mistakes') {
+            mistakeIds.delete(qKey);
+          }
+        } else {
+          pteSessionWrong++;
+          mistakeIds.add(qKey);
+          const opts = [q.opt1, q.opt2, q.opt3, q.opt4].filter(Boolean);
+          pteSessionMistakes.push({
+            question: q.question,
+            chosen: opts[pteSelected] || '—',
+            correct: opts[q.correctIdx] || '—',
+            explanation: q.explanation || ''
+          });
         }
+
         saveLocalData();
         renderPte();
       } else {
-        isPteAnswered = false;
-        currentPteSelected = null;
-        if (isExamMode && currentPteIndex === list.length - 1) {
-          const pct = Math.round((examCorrect / list.length) * 100);
-          alert(`Экзамен завершён!\nВерно: ${examCorrect} из ${list.length} (${pct}%)`);
-          toggleExam();
+        if (pteIndex === pteList.length - 1) {
+          showPteResult();
           return;
         }
-        currentPteIndex = (currentPteIndex + 1) % list.length;
+        pteIndex++;
+        const hist = pteHistory[pteIndex];
+        pteSelected = hist ? hist.selected : null;
+        pteAnswered = hist ? hist.answered : false;
         renderPte();
       }
     }
 
-    // АВАРИЙНЫЕ СИТУАЦИИ (ЛОГИКА)
+    function showPteResult() {
+      document.getElementById('pteQuestionCard').classList.add('hidden');
+      document.getElementById('pteResultCard').classList.remove('hidden');
+
+      const total = pteList.length;
+      const pct = total > 0 ? Math.round((pteSessionCorrect / total) * 100) : 0;
+
+      document.getElementById('resCorrect').textContent = pteSessionCorrect;
+      document.getElementById('resWrong').textContent = pteSessionWrong;
+      document.getElementById('resPercent').textContent = `${pct}%`;
+
+      const icon = document.getElementById('pteResultIcon');
+      const badge = document.getElementById('pteResultBadge');
+      const title = document.getElementById('pteResultTitle');
+      const subtitle = document.getElementById('pteResultSubtitle');
+
+      if (pteMode === 'exam') {
+        const passed = pteSessionWrong <= 2;
+        icon.textContent = passed ? '✓' : '✕';
+        icon.className = passed
+          ? 'w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center text-2xl font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400'
+          : 'w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center text-2xl font-bold bg-red-500/15 border border-red-500/30 text-red-400';
+        badge.textContent = passed ? 'ЭКЗАМЕН СДАН' : 'ЭКЗАМЕН НЕ СДАН';
+        badge.className = passed
+          ? 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 bg-emerald-500/15 text-emerald-400'
+          : 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 bg-red-500/15 text-red-400';
+        title.textContent = passed ? 'Отличный результат' : 'Нужна дополнительная подготовка';
+        subtitle.textContent = passed
+          ? `Допущено ошибок: ${pteSessionWrong} из 2 допустимых.`
+          : `Допущено ошибок: ${pteSessionWrong} (допускается не более 2).`;
+        document.getElementById('resRestartBtn').textContent = 'Новый билет (20 вопросов)';
+        document.getElementById('resToTrainingBtn').classList.remove('hidden');
+      } else if (pteMode === 'mistakes') {
+        const allFixed = pteSessionWrong === 0;
+        icon.textContent = allFixed ? '✓' : '!';
+        icon.className = allFixed
+          ? 'w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center text-2xl font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400'
+          : 'w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center text-2xl font-bold bg-amber-500/15 border border-amber-500/30 text-amber-400';
+        badge.textContent = 'РАБОТА НАД ОШИБКАМИ';
+        badge.className = 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 bg-sky-400/15 text-sky-400';
+        title.textContent = allFixed ? 'Все ошибки разобраны' : 'Часть вопросов осталась в ошибках';
+        subtitle.textContent = allFixed
+          ? 'Список ошибок очищен.'
+          : `Осталось в списке ошибок: ${mistakeIds.size}.`;
+        document.getElementById('resRestartBtn').textContent = mistakeIds.size > 0 ? 'Добить оставшиеся ошибки' : 'Вернуться к тренировке';
+        document.getElementById('resToTrainingBtn').classList.toggle('hidden', mistakeIds.size === 0);
+      } else {
+        icon.textContent = '✓';
+        icon.className = 'w-12 h-12 mx-auto mb-3 rounded-2xl flex items-center justify-center text-2xl font-bold bg-sky-400/15 border border-sky-400/30 text-sky-400';
+        badge.textContent = 'ТЕСТ ЗАВЕРШЁН';
+        badge.className = 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 bg-sky-400/15 text-sky-400';
+        title.textContent = `Пройдено ${total} вопросов`;
+        subtitle.textContent = pteSessionWrong === 0
+          ? 'Ни одной ошибки за всю сессию.'
+          : `Ошибки автоматически добавлены в раздел «Ошибки».`;
+        document.getElementById('resRestartBtn').textContent = 'Пройти заново';
+        document.getElementById('resToTrainingBtn').classList.add('hidden');
+      }
+
+      // Кнопка «Разобрать ошибки»
+      const retryMistakesBtn = document.getElementById('resRetryMistakesBtn');
+      if (mistakeIds.size > 0 && pteMode !== 'mistakes') {
+        retryMistakesBtn.textContent = `Разобрать ошибки (${mistakeIds.size})`;
+        retryMistakesBtn.classList.remove('hidden');
+      } else {
+        retryMistakesBtn.classList.add('hidden');
+      }
+
+      // Список ошибок сессии
+      const mistakesWrap = document.getElementById('pteResultMistakesWrap');
+      const mistakesList = document.getElementById('pteResultMistakesList');
+      mistakesList.innerHTML = '';
+
+      if (pteSessionMistakes.length > 0) {
+        mistakesWrap.classList.remove('hidden');
+        pteSessionMistakes.forEach((m, i) => {
+          const item = document.createElement('div');
+          item.className = 'p-3 rounded-xl bg-[#0F1115] border border-[#272D3A] text-xs space-y-1.5';
+          item.innerHTML = `
+            <div class="font-semibold text-gray-200">${i + 1}. ${escapeHtml(m.question)}</div>
+            <div class="text-red-400">✕ Ваш ответ: ${escapeHtml(m.chosen)}</div>
+            <div class="text-emerald-400">✓ Верно: ${escapeHtml(m.correct)}</div>
+            ${m.explanation ? `<div class="text-gray-400 pt-1 border-t border-[#272D3A]/80">${escapeHtml(m.explanation)}</div>` : ''}
+          `;
+          mistakesList.appendChild(item);
+        });
+      } else {
+        mistakesWrap.classList.add('hidden');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==================== СЕЛЕКТОРЫ АВАРИЕК И РЕГЛАМЕНТОВ ====================
+    function initSelectors() {
+      refreshScenarioSelector();
+      const scKeys = Object.keys(db.scenarios || {});
+      if (scKeys.length > 0) {
+        if (!currentScenarioId || !db.scenarios[currentScenarioId]) {
+          currentScenarioId = scKeys[0];
+        }
+        document.getElementById('scenarioSelector').value = currentScenarioId;
+        loadScenario(currentScenarioId);
+      }
+
+      refreshProcedureSelector();
+      const prKeys = Object.keys(db.procedures || {});
+      if (prKeys.length > 0) {
+        if (!currentProcedureId || !db.procedures[currentProcedureId]) {
+          currentProcedureId = prKeys[0];
+        }
+        document.getElementById('procedureSelector').value = currentProcedureId;
+        loadProcedure(currentProcedureId);
+      }
+    }
+
+    function refreshScenarioSelector() {
+      const scSel = document.getElementById('scenarioSelector');
+      const prevVal = currentScenarioId || scSel.value;
+      scSel.innerHTML = '';
+      Object.keys(db.scenarios || {}).forEach(id => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        const doneMark = completedScenarios.has(String(id)) ? '✓ ' : '';
+        opt.textContent = `${doneMark}${id}. ${db.scenarios[id][0].title}`;
+        scSel.appendChild(opt);
+      });
+      if (prevVal && db.scenarios[prevVal]) scSel.value = prevVal;
+    }
+
+    function refreshProcedureSelector() {
+      const prSel = document.getElementById('procedureSelector');
+      const prevVal = currentProcedureId || prSel.value;
+      prSel.innerHTML = '';
+      Object.keys(db.procedures || {}).forEach(id => {
+        const opt = document.createElement('option');
+        opt.value = id;
+        const doneMark = completedProcedures.has(String(id)) ? '✓ ' : '';
+        opt.textContent = `${doneMark}${db.procedures[id][0].title}`;
+        prSel.appendChild(opt);
+      });
+      if (prevVal && db.procedures[prevVal]) prSel.value = prevVal;
+    }
+
+    // ==================== АВАРИЙНЫЕ СИТУАЦИИ ====================
     function loadScenario(id) {
       currentScenarioId = id;
       currentScenarioStep = 1;
       isScenarioComplete = false;
+      isScenarioTransitioning = false;
+      scenarioErrorsInRun = 0;
+      document.getElementById('scenarioSelector').value = id;
       document.getElementById('scenarioExplanationBox').classList.add('hidden');
+      document.getElementById('scenarioFinishBox').classList.add('hidden');
       renderScenario();
+    }
+
+    function stepBackScenario() {
+      if (currentScenarioStep <= 1 || isScenarioTransitioning) return;
+      currentScenarioStep--;
+      isScenarioComplete = false;
+      document.getElementById('scenarioExplanationBox').classList.add('hidden');
+      document.getElementById('scenarioFinishBox').classList.add('hidden');
+      renderScenario();
+    }
+
+    function loadNextScenario() {
+      const keys = Object.keys(db.scenarios || {});
+      if (keys.length === 0) return;
+      const idx = keys.indexOf(currentScenarioId);
+      const nextId = keys[(idx + 1) % keys.length];
+      loadScenario(nextId);
     }
 
     function renderScenario() {
@@ -697,45 +1038,59 @@
 
       const sortedSteps = [...steps].sort((a, b) => a.step - b.step);
       const totalSteps = sortedSteps.length;
-      document.getElementById('scenarioStepCounter').innerText = `Шаг ${currentScenarioStep} из ${totalSteps}`;
-      document.getElementById('scenarioProgress').style.width = `${(currentScenarioStep / totalSteps) * 100}%`;
 
-      const curStepObj = sortedSteps[currentScenarioStep - 1];
-      if (!curStepObj) return;
+      document.getElementById('scenarioStepCounter').textContent = isScenarioComplete
+        ? `Готово (${totalSteps}/${totalSteps})`
+        : `Шаг ${currentScenarioStep} / ${totalSteps}`;
+      document.getElementById('scenarioProgress').style.width = isScenarioComplete
+        ? '100%'
+        : `${((currentScenarioStep - 1) / totalSteps) * 100}%`;
 
-      document.getElementById('scenarioTag').innerText = (curStepObj.tag || 'АВАРИЯ').toUpperCase();
-      document.getElementById('scenarioTitle').innerText = curStepObj.title;
-      document.getElementById('scenarioPrompt').innerText = currentScenarioStep === 1
-        ? "Выберите первое действие по инструкции:"
-        : `Выберите действие для шага ${currentScenarioStep}:`;
+      const stepBackBtn = document.getElementById('scenarioStepBackBtn');
+      stepBackBtn.classList.toggle('hidden', currentScenarioStep <= 1 || isScenarioComplete);
 
-      // Список уже выполненных шагов
+      const curStepObj = sortedSteps[Math.min(currentScenarioStep - 1, totalSteps - 1)];
+      document.getElementById('scenarioTag').textContent = (curStepObj.tag || 'АВАРИЯ').toUpperCase();
+      document.getElementById('scenarioTitle').textContent = curStepObj.title;
+      document.getElementById('scenarioPrompt').textContent = isScenarioComplete
+        ? 'Полный порядок действий выполнен:'
+        : (currentScenarioStep === 1 ? 'Выберите первое действие по инструкции:' : `Выберите действие для шага ${currentScenarioStep}:`);
+
+      // Лента пройденных шагов
       const doneBox = document.getElementById('scenarioCompletedSteps');
-      if (currentScenarioStep > 1) {
+      const doneCount = isScenarioComplete ? totalSteps : currentScenarioStep - 1;
+      if (doneCount > 0) {
         doneBox.classList.remove('hidden');
-        doneBox.innerHTML = sortedSteps.slice(0, currentScenarioStep - 1).map((s, i) =>
-          `<div class="text-[11px] text-emerald-400/90 bg-emerald-950/20 border border-emerald-900/40 rounded-lg px-2.5 py-1.5">✓ ${i + 1}. ${s.action}</div>`
-        ).join('');
+        doneBox.innerHTML = sortedSteps.slice(0, doneCount).map((s, i) => `
+          <div class="flex items-start gap-2.5 text-xs text-emerald-300/90 bg-emerald-500/8 border border-emerald-500/20 rounded-xl px-3 py-2">
+            <span class="font-mono font-bold text-emerald-400 shrink-0">${i + 1}.</span>
+            <span>${escapeHtml(s.action)}</span>
+          </div>
+        `).join('');
       } else {
         doneBox.classList.add('hidden');
         doneBox.innerHTML = '';
       }
 
-      if (document.documentElement.classList.contains('mfd-mode')) {
-        document.getElementById('telemetrySpeed').innerText = currentScenarioStep > 1 ? "20 км/ч" : "0 км/ч";
-        document.getElementById('telemetryBrake').innerText = (curStepObj.tag || '').toLowerCase().includes('тормоз') ? "ТОРМОЗ" : "УДЕРЖ";
+      const answersBox = document.getElementById('scenarioAnswers');
+      answersBox.innerHTML = '';
+
+      if (isScenarioComplete) {
+        document.getElementById('scenarioExplanationBox').classList.add('hidden');
+        const finishBox = document.getElementById('scenarioFinishBox');
+        finishBox.classList.remove('hidden');
+        document.getElementById('scenarioFinishMeta').textContent = scenarioErrorsInRun === 0
+          ? `Все ${totalSteps} шагов выполнены без ошибок.`
+          : `Пройдено шагов: ${totalSteps} · Ошибок в попытке: ${scenarioErrorsInRun}`;
+        const keys = Object.keys(db.scenarios || {});
+        document.getElementById('scenarioNextItemBtn').classList.toggle('hidden', keys.length <= 1);
+        return;
       }
 
-      const answersBox = document.getElementById('scenarioAnswers');
-      answersBox.innerHTML = "";
-
+      // Генерация вариантов
       const rightAns = curStepObj.action;
       let pool = [];
-
-      sortedSteps.forEach(s => {
-        if (s.action !== rightAns) pool.push(s.action);
-      });
-
+      sortedSteps.forEach(s => { if (s.action !== rightAns) pool.push(s.action); });
       Object.keys(db.scenarios).forEach(sid => {
         if (sid !== currentScenarioId) {
           db.scenarios[sid].forEach(s => {
@@ -743,7 +1098,6 @@
           });
         }
       });
-
       if (pool.length < 3) {
         Object.keys(db.scenarios).forEach(sid => {
           db.scenarios[sid].forEach(s => {
@@ -753,20 +1107,20 @@
       }
 
       pool = [...new Set(pool)];
-      const shuffledDistractors = pool.sort(() => 0.5 - Math.random()).slice(0, 3);
-      const finalOptions = [rightAns, ...shuffledDistractors].sort(() => 0.5 - Math.random());
+      const distractors = pool.sort(() => 0.5 - Math.random()).slice(0, 3);
+      const finalOptions = [rightAns, ...distractors].sort(() => 0.5 - Math.random());
 
       finalOptions.forEach((optText, idx) => {
         const btn = document.createElement('button');
-        btn.className = "w-full text-left p-3.5 rounded-xl border border-slate-800 bg-slate-950/40 text-xs text-slate-300 hover:border-slate-700 flex items-start gap-3 transition-all";
-        btn.onclick = () => checkScenarioAnswer(optText, rightAns, curStepObj.explanation, totalSteps);
+        btn.className = 'w-full text-left p-3.5 rounded-xl border border-[#272D3A] bg-[#0F1115]/70 hover:border-gray-600 text-[13px] text-gray-200 flex items-start gap-3 pressable';
+        btn.onclick = () => checkScenarioAnswer(btn, optText, rightAns, curStepObj.explanation, totalSteps);
 
         const badge = document.createElement('span');
-        badge.className = "w-5 h-5 flex items-center justify-center rounded text-[10px] font-bold shrink-0 bg-slate-800 text-slate-400";
-        badge.innerText = idx + 1;
+        badge.className = 'w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0 bg-[#1F242E] text-gray-400 mt-0.5';
+        badge.textContent = idx + 1;
 
         const textSpan = document.createElement('span');
-        textSpan.innerText = optText;
+        textSpan.textContent = optText;
 
         btn.appendChild(badge);
         btn.appendChild(textSpan);
@@ -774,44 +1128,77 @@
       });
     }
 
-    function checkScenarioAnswer(selected, correct, explanation, totalSteps) {
-      if (isScenarioComplete) return;
+    function checkScenarioAnswer(btnEl, selected, correct, explanation, totalSteps) {
+      if (isScenarioComplete || isScenarioTransitioning) return;
       db.stats.totalAttempts++;
+
       const expBox = document.getElementById('scenarioExplanationBox');
       const expText = document.getElementById('scenarioExplanationText');
 
       if (selected === correct) {
+        isScenarioTransitioning = true;
         db.stats.correctAttempts++;
-        expText.innerText = explanation || "Верно! Переходим к следующему действию.";
+        btnEl.className = 'w-full text-left p-3.5 rounded-xl border border-emerald-500/70 bg-emerald-500/15 text-[13px] text-emerald-200 font-medium flex items-start gap-3';
+
+        expText.textContent = explanation || 'Верно! Переходим к следующему действию.';
+        expBox.className = 'mt-4 p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs leading-relaxed text-emerald-300 animate-fade-up';
         expBox.classList.remove('hidden');
-        expBox.className = "mt-4 p-3.5 bg-emerald-950/30 rounded-xl border border-emerald-800 text-xs leading-relaxed text-emerald-300";
 
         if (currentScenarioStep < totalSteps) {
+          saveLocalData();
           setTimeout(() => {
             currentScenarioStep++;
+            isScenarioTransitioning = false;
+            expBox.classList.add('hidden');
             renderScenario();
-          }, 900);
+          }, 750);
         } else {
           isScenarioComplete = true;
+          isScenarioTransitioning = false;
           db.stats.scenariosDone++;
+          completedScenarios.add(String(currentScenarioId));
           saveLocalData();
-          expText.innerText = "🎉 Алгоритм успешно завершён! Действия выполнены полностью.";
+          refreshScenarioSelector();
+          renderScenario();
         }
       } else {
-        expText.innerText = "❌ Неверный шаг! Нарушена последовательность действий по инструкции.";
+        scenarioErrorsInRun++;
+        btnEl.className = 'w-full text-left p-3.5 rounded-xl border border-red-500/70 bg-red-500/12 text-[13px] text-red-200 flex items-start gap-3';
+        expText.textContent = 'Неверный шаг — нарушена последовательность действий по инструкции. Попробуйте другой вариант.';
+        expBox.className = 'mt-4 p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 text-xs leading-relaxed text-red-300 animate-fade-up';
         expBox.classList.remove('hidden');
-        expBox.className = "mt-4 p-3.5 bg-red-950/30 rounded-xl border border-red-800 text-xs leading-relaxed text-red-300";
+        saveLocalData();
       }
-      saveLocalData();
     }
 
-    // РЕГЛАМЕНТЫ ПРИЁМКИ И ЛИНИИ (ЛОГИКА)
+    // ==================== РЕГЛАМЕНТЫ (ПРИЁМКА / ЛИНИЯ) ====================
     function loadProcedure(id) {
       currentProcedureId = id;
       currentProcedureStep = 1;
       isProcedureComplete = false;
+      isProcedureTransitioning = false;
+      procedureErrorsInRun = 0;
+      document.getElementById('procedureSelector').value = id;
       document.getElementById('procedureExplanationBox').classList.add('hidden');
+      document.getElementById('procedureFinishBox').classList.add('hidden');
       renderProcedure();
+    }
+
+    function stepBackProcedure() {
+      if (currentProcedureStep <= 1 || isProcedureTransitioning) return;
+      currentProcedureStep--;
+      isProcedureComplete = false;
+      document.getElementById('procedureExplanationBox').classList.add('hidden');
+      document.getElementById('procedureFinishBox').classList.add('hidden');
+      renderProcedure();
+    }
+
+    function loadNextProcedure() {
+      const keys = Object.keys(db.procedures || {});
+      if (keys.length === 0) return;
+      const idx = keys.indexOf(currentProcedureId);
+      const nextId = keys[(idx + 1) % keys.length];
+      loadProcedure(nextId);
     }
 
     function renderProcedure() {
@@ -820,39 +1207,57 @@
 
       const sortedSteps = [...steps].sort((a, b) => a.step - b.step);
       const totalSteps = sortedSteps.length;
-      document.getElementById('procedureStepCounter').innerText = `Шаг ${currentProcedureStep} из ${totalSteps}`;
-      document.getElementById('procedureProgress').style.width = `${(currentProcedureStep / totalSteps) * 100}%`;
 
-      const curStepObj = sortedSteps[currentProcedureStep - 1];
-      if (!curStepObj) return;
+      document.getElementById('procedureStepCounter').textContent = isProcedureComplete
+        ? `Готово (${totalSteps}/${totalSteps})`
+        : `Шаг ${currentProcedureStep} / ${totalSteps}`;
+      document.getElementById('procedureProgress').style.width = isProcedureComplete
+        ? '100%'
+        : `${((currentProcedureStep - 1) / totalSteps) * 100}%`;
 
-      document.getElementById('procedureTag').innerText = (curStepObj.tag || 'РЕГЛАМЕНТ').toUpperCase();
-      document.getElementById('procedureTitle').innerText = curStepObj.title;
-      document.getElementById('procedurePrompt').innerText = currentProcedureStep === 1
-        ? "Выберите первое действие по регламенту:"
-        : `Выберите действие для шага ${currentProcedureStep}:`;
+      const stepBackBtn = document.getElementById('procedureStepBackBtn');
+      stepBackBtn.classList.toggle('hidden', currentProcedureStep <= 1 || isProcedureComplete);
+
+      const curStepObj = sortedSteps[Math.min(currentProcedureStep - 1, totalSteps - 1)];
+      document.getElementById('procedureTag').textContent = (curStepObj.tag || 'РЕГЛАМЕНТ').toUpperCase();
+      document.getElementById('procedureTitle').textContent = curStepObj.title;
+      document.getElementById('procedurePrompt').textContent = isProcedureComplete
+        ? 'Полный порядок действий выполнен:'
+        : (currentProcedureStep === 1 ? 'Выберите первое действие по регламенту:' : `Выберите действие для шага ${currentProcedureStep}:`);
 
       const doneBox = document.getElementById('procedureCompletedSteps');
-      if (currentProcedureStep > 1) {
+      const doneCount = isProcedureComplete ? totalSteps : currentProcedureStep - 1;
+      if (doneCount > 0) {
         doneBox.classList.remove('hidden');
-        doneBox.innerHTML = sortedSteps.slice(0, currentProcedureStep - 1).map((s, i) =>
-          `<div class="text-[11px] text-emerald-400/90 bg-emerald-950/20 border border-emerald-900/40 rounded-lg px-2.5 py-1.5">✓ ${i + 1}. ${s.action}</div>`
-        ).join('');
+        doneBox.innerHTML = sortedSteps.slice(0, doneCount).map((s, i) => `
+          <div class="flex items-start gap-2.5 text-xs text-emerald-300/90 bg-emerald-500/8 border border-emerald-500/20 rounded-xl px-3 py-2">
+            <span class="font-mono font-bold text-emerald-400 shrink-0">${i + 1}.</span>
+            <span>${escapeHtml(s.action)}</span>
+          </div>
+        `).join('');
       } else {
         doneBox.classList.add('hidden');
         doneBox.innerHTML = '';
       }
 
       const answersBox = document.getElementById('procedureAnswers');
-      answersBox.innerHTML = "";
+      answersBox.innerHTML = '';
+
+      if (isProcedureComplete) {
+        document.getElementById('procedureExplanationBox').classList.add('hidden');
+        const finishBox = document.getElementById('procedureFinishBox');
+        finishBox.classList.remove('hidden');
+        document.getElementById('procedureFinishMeta').textContent = procedureErrorsInRun === 0
+          ? `Все ${totalSteps} шагов выполнены без ошибок.`
+          : `Пройдено шагов: ${totalSteps} · Ошибок в попытке: ${procedureErrorsInRun}`;
+        const keys = Object.keys(db.procedures || {});
+        document.getElementById('procedureNextItemBtn').classList.toggle('hidden', keys.length <= 1);
+        return;
+      }
 
       const rightAns = curStepObj.action;
       let pool = [];
-
-      sortedSteps.forEach(s => {
-        if (s.action !== rightAns) pool.push(s.action);
-      });
-
+      sortedSteps.forEach(s => { if (s.action !== rightAns) pool.push(s.action); });
       Object.keys(db.procedures).forEach(pid => {
         if (pid !== currentProcedureId) {
           db.procedures[pid].forEach(s => {
@@ -860,7 +1265,6 @@
           });
         }
       });
-
       if (pool.length < 3) {
         Object.keys(db.procedures).forEach(pid => {
           db.procedures[pid].forEach(s => {
@@ -870,20 +1274,20 @@
       }
 
       pool = [...new Set(pool)];
-      const shuffledDistractors = pool.sort(() => 0.5 - Math.random()).slice(0, 3);
-      const finalOptions = [rightAns, ...shuffledDistractors].sort(() => 0.5 - Math.random());
+      const distractors = pool.sort(() => 0.5 - Math.random()).slice(0, 3);
+      const finalOptions = [rightAns, ...distractors].sort(() => 0.5 - Math.random());
 
       finalOptions.forEach((optText, idx) => {
         const btn = document.createElement('button');
-        btn.className = "w-full text-left p-3.5 rounded-xl border border-slate-800 bg-slate-950/40 text-xs text-slate-300 hover:border-slate-700 flex items-start gap-3 transition-all";
-        btn.onclick = () => checkProcedureAnswer(optText, rightAns, curStepObj.explanation, totalSteps);
+        btn.className = 'w-full text-left p-3.5 rounded-xl border border-[#272D3A] bg-[#0F1115]/70 hover:border-gray-600 text-[13px] text-gray-200 flex items-start gap-3 pressable';
+        btn.onclick = () => checkProcedureAnswer(btn, optText, rightAns, curStepObj.explanation, totalSteps);
 
         const badge = document.createElement('span');
-        badge.className = "w-5 h-5 flex items-center justify-center rounded text-[10px] font-bold shrink-0 bg-slate-800 text-slate-400";
-        badge.innerText = idx + 1;
+        badge.className = 'w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0 bg-[#1F242E] text-gray-400 mt-0.5';
+        badge.textContent = idx + 1;
 
         const textSpan = document.createElement('span');
-        textSpan.innerText = optText;
+        textSpan.textContent = optText;
 
         btn.appendChild(badge);
         btn.appendChild(textSpan);
@@ -891,54 +1295,76 @@
       });
     }
 
-    function checkProcedureAnswer(selected, correct, explanation, totalSteps) {
-      if (isProcedureComplete) return;
+    function checkProcedureAnswer(btnEl, selected, correct, explanation, totalSteps) {
+      if (isProcedureComplete || isProcedureTransitioning) return;
       db.stats.totalAttempts++;
+
       const expBox = document.getElementById('procedureExplanationBox');
       const expText = document.getElementById('procedureExplanationText');
 
       if (selected === correct) {
+        isProcedureTransitioning = true;
         db.stats.correctAttempts++;
-        expText.innerText = explanation || "Верно! Шаг выполнен.";
+        btnEl.className = 'w-full text-left p-3.5 rounded-xl border border-emerald-500/70 bg-emerald-500/15 text-[13px] text-emerald-200 font-medium flex items-start gap-3';
+
+        expText.textContent = explanation || 'Верно! Шаг выполнен.';
+        expBox.className = 'mt-4 p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-xs leading-relaxed text-emerald-300 animate-fade-up';
         expBox.classList.remove('hidden');
-        expBox.className = "mt-4 p-3.5 bg-emerald-950/30 rounded-xl border border-emerald-800 text-xs leading-relaxed text-emerald-300";
 
         if (currentProcedureStep < totalSteps) {
+          saveLocalData();
           setTimeout(() => {
             currentProcedureStep++;
+            isProcedureTransitioning = false;
+            expBox.classList.add('hidden');
             renderProcedure();
-          }, 900);
+          }, 750);
         } else {
           isProcedureComplete = true;
+          isProcedureTransitioning = false;
           db.stats.proceduresDone++;
+          completedProcedures.add(String(currentProcedureId));
           saveLocalData();
-          expText.innerText = "🎉 Процедура полностью пройдена согласно инструкции ТЧ-21!";
+          refreshProcedureSelector();
+          renderProcedure();
         }
       } else {
-        expText.innerText = "❌ Ошибка в последовательности регламента!";
+        procedureErrorsInRun++;
+        btnEl.className = 'w-full text-left p-3.5 rounded-xl border border-red-500/70 bg-red-500/12 text-[13px] text-red-200 flex items-start gap-3';
+        expText.textContent = 'Ошибка в последовательности регламента. Выберите верное действие.';
+        expBox.className = 'mt-4 p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 text-xs leading-relaxed text-red-300 animate-fade-up';
         expBox.classList.remove('hidden');
-        expBox.className = "mt-4 p-3.5 bg-red-950/30 rounded-xl border border-red-800 text-xs leading-relaxed text-red-300";
+        saveLocalData();
       }
-      saveLocalData();
     }
 
-    // СИНХРОНИЗАЦИЯ ИЗ GOOGLE ТАБЛИЦЫ
+    // ==================== СИНХРОНИЗАЦИЯ С GOOGLE ТАБЛИЦЕЙ ====================
     async function syncFromGoogleSheets() {
       const syncBtn = document.getElementById('syncBtn');
       const originalHTML = syncBtn.innerHTML;
-      syncBtn.innerText = "⏳ Загрузка листов...";
+      syncBtn.innerHTML = '<span>Загрузка листов...</span>';
       syncBtn.disabled = true;
 
       const sheetId = document.getElementById('sheetsIdInput').value.trim();
+      localStorage.setItem('metro_sheet_id', sheetId);
 
       try {
-        const pteRes = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Tests`);
-        const pteText = await pteRes.text();
-        const pteRows = parseCSV(pteText);
+        const [pteRes, scRes, prRes] = await Promise.all([
+          fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Tests`),
+          fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Scenarios`),
+          fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Procedures`)
+        ]);
 
+        const [pteText, scText, prText] = await Promise.all([
+          pteRes.text(),
+          scRes.text(),
+          prRes.text()
+        ]);
+
+        const pteRows = parseCSV(pteText);
         db.pte = pteRows.slice(1).map(row => {
           const opts = [row[2], row[3], row[4], row[5]].filter(Boolean);
-          const correctAns = row[6] ? row[6].trim() : "";
+          const correctAns = row[6] ? row[6].trim() : '';
           const correctIdx = opts.findIndex(o => o.trim() === correctAns);
           return {
             id: row[0],
@@ -948,14 +1374,11 @@
             opt3: row[4],
             opt4: row[5],
             correctIdx: correctIdx !== -1 ? correctIdx : 0,
-            explanation: row[7] || ""
+            explanation: row[7] || ''
           };
         }).filter(q => q.question);
 
-        const scRes = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Scenarios`);
-        const scText = await scRes.text();
         const scRows = parseCSV(scText);
-
         db.scenarios = {};
         scRows.slice(1).forEach(row => {
           const id = row[0];
@@ -965,16 +1388,13 @@
             id: row[0],
             title: row[1],
             tag: row[2],
-            step: parseInt(row[3]) || 1,
+            step: parseInt(row[3], 10) || 1,
             action: row[4],
-            explanation: row[5] || ""
+            explanation: row[5] || ''
           });
         });
 
-        const prRes = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Procedures`);
-        const prText = await prRes.text();
         const prRows = parseCSV(prText);
-
         db.procedures = {};
         prRows.slice(1).forEach(row => {
           const id = row[0];
@@ -984,26 +1404,21 @@
             id: row[0],
             title: row[1],
             tag: row[2],
-            step: parseInt(row[3]) || 1,
+            step: parseInt(row[3], 10) || 1,
             action: row[4],
-            explanation: row[5] || ""
+            explanation: row[5] || ''
           });
         });
 
-        db.lastUpdated = new Date().toLocaleString();
+        db.lastUpdated = new Date().toLocaleString('ru-RU');
         saveLocalData();
         initSelectors();
+        setPteMode('training');
 
-        isExamMode = false;
-        currentPteIndex = 0;
-        currentPteSelected = null;
-        isPteAnswered = false;
-        renderPte();
-
-        alert("База успешно обновлена из Google Таблицы!");
+        showToast(`База обновлена: ПТЭ ${db.pte.length}, авариек ${Object.keys(db.scenarios).length}`, 'success');
       } catch (err) {
-        console.error("Ошибка синхронизации:", err);
-        alert("Не удалось загрузить данные. Проверьте ID таблицы и доступ.");
+        console.error('Ошибка синхронизации:', err);
+        showToast('Не удалось загрузить таблицу. Проверьте ID и доступ.', 'error');
       } finally {
         syncBtn.innerHTML = originalHTML;
         syncBtn.disabled = false;
@@ -1038,18 +1453,40 @@
     }
 
     function resetStats() {
-      if (confirm("Вы уверены, что хотите сбросить всю статистику обучения?")) {
-        db.stats = { pteCorrect: 0, pteTotal: 0, scenariosDone: 0, proceduresDone: 0, totalAttempts: 0, correctAttempts: 0 };
+      if (confirm('Сбросить всю статистику обучения и список ошибок?')) {
+        db.stats = {
+          pteCorrect: 0,
+          pteTotal: 0,
+          scenariosDone: 0,
+          proceduresDone: 0,
+          totalAttempts: 0,
+          correctAttempts: 0
+        };
+        mistakeIds.clear();
+        completedScenarios.clear();
+        completedProcedures.clear();
         saveLocalData();
+        refreshScenarioSelector();
+        refreshProcedureSelector();
+        if (pteMode === 'mistakes') setPteMode('mistakes');
+        showToast('Статистика сброшена', 'info');
       }
     }
 
     function loadDemoData() {
       db.pte = [
-        { id: "1", question: "Какое показание АЛС-АРС на БКЛ разрешает движение со скоростью не более 40 км/ч?", opt1: "Частота 40", opt2: "Частота 60", opt3: "Частота 0", opt4: "Отсутствие частоты (ОЧ)", correctIdx: 0, explanation: "Показание «40» на указателе АЛС-АРС допускает движение со скоростью не более 40 км/ч по ПТЭ." }
+        {
+          id: '1',
+          question: 'Какое показание АЛС-АРС на БКЛ разрешает движение со скоростью не более 40 км/ч?',
+          opt1: 'Частота 40',
+          opt2: 'Частота 60',
+          opt3: 'Частота 0',
+          opt4: 'Отсутствие частоты (ОЧ)',
+          correctIdx: 0,
+          explanation: 'Показание «40» на указателе АЛС-АРС допускает движение со скоростью не более 40 км/ч по ПТЭ.'
+        }
       ];
       saveLocalData();
-      renderPte();
     }
   </script>
 
