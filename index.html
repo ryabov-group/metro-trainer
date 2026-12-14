@@ -773,7 +773,7 @@
         badge.className = 'text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-red-500/15 text-red-700 dark:text-red-400 border border-red-500/25';
         bar.className = 'h-full bg-red-500 transition-all duration-300';
       } else {
-        badge.textContent = 'ПТЭ';
+        badge.textContent = q.category || 'ПТЭ';
         badge.className = 'text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25';
         bar.className = 'h-full bg-amber-500 dark:bg-amber-400 transition-all duration-300';
       }
@@ -1422,22 +1422,60 @@
           prRes.text()
         ]);
 
-        const pteRows = parseCSV(pteText);
-        db.pte = pteRows.slice(1).map(row => {
-          const opts = [row[2], row[3], row[4], row[5]].filter(Boolean);
-          const correctAns = row[6] ? row[6].trim() : '';
-          const correctIdx = opts.findIndex(o => o.trim() === correctAns);
+        const pteRows = parseCSV(pteText).filter(r => r.some(cell => cell && cell.trim() !== ''));
+        const header = (pteRows[0] || []).map(h => (h || '').toLowerCase().trim());
+        const sample = pteRows[1] || [];
+
+        let qIdx = header.findIndex(h => h.includes('вопрос') || h.includes('question'));
+        let catIdx = header.findIndex(h => h.includes('раздел') || h.includes('тема') || h.includes('категор') || h.includes('category') || h.includes('topic'));
+        let idIdx = header.findIndex(h => h === 'id' || h === '№' || h.includes('номер') || h.includes('num'));
+        let ansIdx = header.findIndex(h => (h.includes('правильн') || h.includes('correct') || h.includes('верный') || h === 'ответ' || h === 'answer') && !h.includes('вариант'));
+        let expIdx = header.findIndex(h => h.includes('пояснен') || h.includes('комментар') || h.includes('обоснован') || h.includes('объяснен') || h.includes('explanation'));
+
+        // Автоопределение сдвига колонок, если заголовки нестандартные
+        if (qIdx === -1) {
+          if (sample[3] && (/^\d+$/.test((sample[2] || '').trim()) || sample[3].includes('?'))) {
+            catIdx = 1;
+            idIdx = 2;
+            qIdx = 3;
+          } else {
+            idIdx = 0;
+            qIdx = 1;
+          }
+        }
+
+        const optStart = qIdx + 1;
+        if (ansIdx === -1) ansIdx = optStart + 4;
+        if (expIdx === -1) expIdx = ansIdx + 1;
+
+        db.pte = pteRows.slice(1).map((row, i) => {
+          const rawOpts = [row[optStart], row[optStart + 1], row[optStart + 2], row[optStart + 3]].map(v => (v || '').trim());
+          const opts = rawOpts.filter(Boolean);
+          const correctAns = (row[ansIdx] || '').trim();
+
+          let correctIdx = opts.findIndex(o => o === correctAns);
+          if (correctIdx === -1 && correctAns) {
+            const norm = correctAns.toUpperCase();
+            const map = { 'A': 0, 'B': 1, 'C': 2, 'D': 3, 'А': 0, 'Б': 1, 'В': 2, 'Г': 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+            if (norm in map && map[norm] < opts.length) {
+              correctIdx = map[norm];
+            } else {
+              correctIdx = opts.findIndex(o => o.toLowerCase() === correctAns.toLowerCase());
+            }
+          }
+
           return {
-            id: row[0],
-            question: row[1],
-            opt1: row[2],
-            opt2: row[3],
-            opt3: row[4],
-            opt4: row[5],
+            id: (idIdx !== -1 && row[idIdx]) ? row[idIdx].trim() : String(i + 1),
+            category: (catIdx !== -1 && row[catIdx]) ? row[catIdx].trim() : '',
+            question: (row[qIdx] || '').trim(),
+            opt1: opts[0] || '',
+            opt2: opts[1] || '',
+            opt3: opts[2] || '',
+            opt4: opts[3] || '',
             correctIdx: correctIdx !== -1 ? correctIdx : 0,
-            explanation: row[7] || ''
+            explanation: (row[expIdx] || '').trim()
           };
-        }).filter(q => q.question);
+        }).filter(q => q.question && q.opt1);
 
         const scRows = parseCSV(scText);
         db.scenarios = {};
