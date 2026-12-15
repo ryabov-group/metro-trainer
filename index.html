@@ -452,14 +452,17 @@
       </div>
     </section>
 
-    <!-- ==================== ВКЛАДКА 3: ПРИЁМКА / ЛИНИЯ (СБОРКА ПОРЯДКА) ==================== -->
+    <!-- ==================== ВКЛАДКА 3: ПРИЁМКА / ЛИНИЯ (СПИСОК + СБОРКА ПОРЯДКА) ==================== -->
     <section id="tab-procedures" class="tab-content hidden space-y-3.5">
-      <div class="surface-card border rounded-2xl overflow-hidden">
-        <div class="h-1 bg-neutral-200 dark:bg-neutral-900 w-full">
-          <div id="procedureProgress" class="h-full bg-green-500 transition-all duration-300" style="width: 0%"></div>
-        </div>
 
+      <!-- ЭКРАН 1: ПОЛНЫЙ СПИСОК РЕГЛАМЕНТОВ -->
+      <div id="procedureListView" class="surface-card border rounded-2xl overflow-hidden">
         <div class="p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-sm font-bold text-neutral-900 dark:text-neutral-100 uppercase tracking-wide">Регламенты приёмки</h2>
+            <span id="procedureMatchCount" class="text-[11px] font-mono tabular text-neutral-500 dark:text-neutral-400"></span>
+          </div>
+
           <!-- Фильтр по системам состава -->
           <div class="flex flex-wrap gap-1.5 mb-3" id="procedureSystemFilters">
             <button onclick="setProcedureFilter('all')" data-filter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Все</button>
@@ -469,7 +472,7 @@
           </div>
 
           <!-- Быстрый поиск по регламентам -->
-          <div class="relative mb-3">
+          <div class="relative mb-3.5">
             <svg class="w-4 h-4 text-neutral-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
@@ -490,31 +493,38 @@
             >✕</button>
           </div>
 
-          <!-- Выбор регламента -->
-          <div class="mb-4">
-            <div class="flex items-center justify-between gap-2 mb-1.5">
-              <label class="block text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">Регламент / инструкция</label>
-              <span id="procedureMatchCount" class="text-[11px] font-mono tabular text-neutral-500 dark:text-neutral-400"></span>
-            </div>
-            <select id="procedureSelector" onchange="loadProcedure(this.value)" class="w-full surface-inset text-neutral-900 dark:text-neutral-100 border rounded-xl py-2.5 pl-3 pr-9 text-xs sm:text-sm font-medium focus:outline-none focus:border-green-500 transition-colors"></select>
-          </div>
+          <!-- Карточки всех регламентов -->
+          <div id="procedureCardsList" class="space-y-2"></div>
+        </div>
+      </div>
 
-          <!-- Статус сборки -->
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <span id="procedureTag" class="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-green-500/15 text-green-700 dark:text-green-400 border border-green-500/25">ИНСТРУКЦИЯ</span>
+      <!-- ЭКРАН 2: ВЫБРАННЫЙ РЕГЛАМЕНТ (СБОРКА ПОСЛЕДОВАТЕЛЬНОСТИ) -->
+      <div id="procedureDetailView" class="hidden surface-card border rounded-2xl overflow-hidden animate-fade-up">
+        <div class="h-1 bg-neutral-200 dark:bg-neutral-900 w-full">
+          <div id="procedureProgress" class="h-full bg-green-500 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="p-4 sm:p-5">
+          <!-- Кнопка возврата к списку и статус -->
+          <div class="flex items-center justify-between gap-2 mb-3.5">
+            <button type="button" onclick="showProcedureList()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg surface-elevated border text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:border-green-500/50 pressable">
+              <span>←</span>
+              <span>К списку</span>
+            </button>
             <div class="flex items-center gap-2">
-              <button id="procedureResetChecksBtn" onclick="resetProcedureSelection()" class="hidden text-[11px] text-neutral-600 dark:text-neutral-300 px-2 py-0.5 rounded-md surface-elevated border pressable">Сбросить</button>
+              <button id="procedureResetChecksBtn" onclick="resetProcedureSelection()" class="hidden text-[11px] text-neutral-600 dark:text-neutral-300 px-2 py-1 rounded-md surface-elevated border pressable">Сбросить</button>
               <span id="procedureStepCounter" class="text-xs font-mono tabular text-green-600 dark:text-green-400">Выбрано: 0 / 0</span>
             </div>
           </div>
 
-          <!-- Заголовок -->
+          <!-- Тег и заголовок -->
           <div class="mb-3.5">
+            <span id="procedureTag" class="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-green-500/15 text-green-700 dark:text-green-400 border border-green-500/25 mb-2">ИНСТРУКЦИЯ</span>
             <h2 id="procedureTitle" class="text-[15px] sm:text-base font-bold text-neutral-900 dark:text-neutral-100 leading-snug">Загрузите базу на вкладке «База»</h2>
             <p id="procedurePrompt" class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Нажимайте на пункты в правильной последовательности от 1-го к последнему:</p>
           </div>
 
-          <!-- Баннер результата проверки (ошибка или верная последовательность) -->
+          <!-- Баннер результата проверки -->
           <div id="procedureFeedbackBanner" class="hidden mb-3.5 p-3.5 rounded-xl border text-xs leading-relaxed animate-fade-up"></div>
 
           <!-- Список пунктов (изначально вразнобой -> после верного выбора выстраивается по порядку) -->
@@ -528,8 +538,8 @@
 
           <!-- Навигация по регламентам -->
           <div id="procedureNavRow" class="hidden flex items-center gap-2 mt-4 pt-3.5 border-t border-[var(--border-main)]">
-            <button onclick="loadPrevProcedure()" class="px-3.5 py-2.5 rounded-xl surface-elevated border text-neutral-800 dark:text-neutral-200 text-xs font-semibold pressable">
-              ← Назад
+            <button onclick="showProcedureList()" class="px-3.5 py-2.5 rounded-xl surface-elevated border text-neutral-800 dark:text-neutral-200 text-xs font-semibold pressable">
+              ← Список
             </button>
             <button onclick="loadNextProcedure()" class="flex-1 py-2.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-400 text-white dark:text-neutral-950 text-xs font-bold pressable">
               Следующий регламент →
@@ -793,6 +803,8 @@
       } else if (tabId === 'pte') {
         document.getElementById('pteSubmodeBar').classList.remove('hidden');
         if (pteMode === 'equipment') setPteMode('training');
+      } else if (tabId === 'procedures') {
+        showProcedureList();
       }
 
       const activeColors = {
@@ -1487,16 +1499,12 @@
       procedureSystemFilter = sys;
       updateFilterButtons('procedureSystemFilters', sys, 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30');
       refreshProcedureSelector();
-      const prSel = document.getElementById('procedureSelector');
-      if (prSel.value && prSel.value !== currentProcedureId) loadProcedure(prSel.value);
     }
 
     function onProcedureSearchInput(val) {
       procedureSearchQuery = val || '';
       document.getElementById('procedureSearchClear').classList.toggle('hidden', !procedureSearchQuery.trim());
       refreshProcedureSelector();
-      const prSel = document.getElementById('procedureSelector');
-      if (prSel.value && prSel.value !== currentProcedureId) loadProcedure(prSel.value);
     }
 
     function clearProcedureSearch() {
@@ -1520,14 +1528,7 @@
       }
 
       refreshProcedureSelector();
-      const prKeys = getFilteredProcedureKeys();
-      if (prKeys.length > 0) {
-        if (!currentProcedureId || !prKeys.includes(currentProcedureId)) {
-          currentProcedureId = prKeys[0];
-        }
-        document.getElementById('procedureSelector').value = currentProcedureId;
-        loadProcedure(currentProcedureId);
-      }
+      showProcedureList();
     }
 
     function refreshScenarioSelector() {
@@ -1567,9 +1568,10 @@
 
     function refreshProcedureSelector() {
       updateFilterButtons('procedureSystemFilters', procedureSystemFilter, 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30');
-      const prSel = document.getElementById('procedureSelector');
-      const prevVal = currentProcedureId || prSel.value;
-      prSel.innerHTML = '';
+      const listEl = document.getElementById('procedureCardsList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
       const totalAll = Object.keys(db.procedures || {}).length;
       const keys = getFilteredProcedureKeys();
 
@@ -1580,24 +1582,76 @@
           : `Всего: ${totalAll}`;
       }
 
-      keys.forEach(id => {
-        const opt = document.createElement('option');
-        opt.value = id;
-        const doneMark = completedProcedures.has(String(id)) ? '✓ ' : '';
-        const sys = detectSystemForSteps(db.procedures[id]);
-        opt.textContent = `${doneMark}${id}. [${sys}] ${db.procedures[id][0].title}`;
-        prSel.appendChild(opt);
-      });
       if (keys.length === 0) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = procedureSearchQuery.trim() ? 'Ничего не найдено' : 'Нет регламентов в этом разделе';
-        prSel.appendChild(opt);
-      } else if (prevVal && keys.includes(prevVal)) {
-        prSel.value = prevVal;
-      } else {
-        prSel.value = keys[0];
+        const empty = document.createElement('div');
+        empty.className = 'p-6 text-center text-xs text-neutral-500 dark:text-neutral-400 surface-inset border rounded-xl';
+        empty.textContent = totalAll === 0
+          ? 'Регламенты не загружены. Обновите базу на вкладке «База».'
+          : (procedureSearchQuery.trim() ? 'По вашему запросу ничего не найдено.' : 'Нет регламентов в этом разделе.');
+        listEl.appendChild(empty);
+        return;
       }
+
+      const sysBadgeStyles = {
+        'Электрика': 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/25',
+        'Пневматика': 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/25',
+        'Механика': 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/25',
+      };
+
+      keys.forEach(id => {
+        const steps = db.procedures[id] || [];
+        if (steps.length === 0) return;
+        const isDone = completedProcedures.has(String(id));
+        const sys = detectSystemForSteps(steps);
+        const title = steps[0].title || `Регламент ${id}`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => loadProcedure(id);
+        btn.className = isDone
+          ? 'w-full text-left p-3.5 rounded-xl border border-green-600/40 dark:border-green-500/40 bg-green-500/8 hover:border-green-500 flex items-start gap-3 transition-all pressable'
+          : 'w-full text-left p-3.5 rounded-xl border surface-inset hover:border-green-500/50 flex items-start gap-3 transition-all pressable';
+
+        const numBadge = document.createElement('span');
+        numBadge.className = isDone
+          ? 'min-w-[2.1rem] h-7 px-1.5 rounded-lg bg-green-600 dark:bg-green-500 text-white dark:text-black font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5'
+          : 'min-w-[2.1rem] h-7 px-1.5 rounded-lg surface-elevated text-neutral-700 dark:text-neutral-300 font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5';
+        numBadge.textContent = isDone ? `✓ ${id}` : String(id);
+
+        const body = document.createElement('div');
+        body.className = 'min-w-0 flex-1 space-y-1.5';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'text-[13px] font-semibold leading-snug text-neutral-900 dark:text-neutral-100';
+        titleEl.textContent = title;
+        body.appendChild(titleEl);
+
+        const meta = document.createElement('div');
+        meta.className = 'flex items-center gap-2 flex-wrap';
+        meta.innerHTML = `
+          <span class="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded border ${sysBadgeStyles[sys] || sysBadgeStyles['Электрика']}">${escapeHtml(sys)}</span>
+          <span class="text-[11px] font-mono text-neutral-500 dark:text-neutral-400">Шагов: ${steps.length}</span>
+        `;
+        body.appendChild(meta);
+
+        const arrow = document.createElement('span');
+        arrow.className = 'text-neutral-400 dark:text-neutral-500 text-sm shrink-0 self-center';
+        arrow.textContent = '→';
+
+        btn.appendChild(numBadge);
+        btn.appendChild(body);
+        btn.appendChild(arrow);
+        listEl.appendChild(btn);
+      });
+    }
+
+    function showProcedureList() {
+      const listView = document.getElementById('procedureListView');
+      const detailView = document.getElementById('procedureDetailView');
+      if (listView) listView.classList.remove('hidden');
+      if (detailView) detailView.classList.add('hidden');
+      refreshProcedureSelector();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // ==================== АВАРИЙНЫЕ СИТУАЦИИ (ЛИНЕЙНЫЕ + РАЗВИЛКИ) ====================
@@ -2000,8 +2054,10 @@
       procedureShuffledSteps = shuffleProcedureItems(sortedSteps);
       procedureSelectedOrder = [];
       procedureCheckState = sortedSteps.length <= 1 ? 'solved' : 'selecting';
-      document.getElementById('procedureSelector').value = id;
+      document.getElementById('procedureListView').classList.add('hidden');
+      document.getElementById('procedureDetailView').classList.remove('hidden');
       renderProcedure();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function onProcedureCardTap(origIdx) {
