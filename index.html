@@ -503,12 +503,16 @@
         </div>
 
         <div class="p-4 sm:p-5">
-          <!-- Фильтр по системам состава -->
+          <!-- Фильтр по видам неисправностей -->
           <div class="flex flex-wrap gap-1.5 mb-3" id="scenarioSystemFilters">
-            <button onclick="setScenarioFilter('all')" data-filter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Все</button>
-            <button onclick="setScenarioFilter('Электрика')" data-filter="Электрика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Электрика</button>
-            <button onclick="setScenarioFilter('Пневматика')" data-filter="Пневматика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Пневматика</button>
-            <button onclick="setScenarioFilter('Механика')" data-filter="Механика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Механика</button>
+            <button type="button" onclick="setScenarioFilter('all')" data-filter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Все</button>
+            <button type="button" onclick="setScenarioFilter('Двери')" data-filter="Двери" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Двери</button>
+            <button type="button" onclick="setScenarioFilter('К/П и ходовая')" data-filter="К/П и ходовая" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">К/П и ходовая</button>
+            <button type="button" onclick="setScenarioFilter('Тормоза / ТМ / НМ')" data-filter="Тормоза / ТМ / НМ" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Тормоза / ТМ / НМ</button>
+            <button type="button" onclick="setScenarioFilter('Тяга / БВ / 825 В')" data-filter="Тяга / БВ / 825 В" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Тяга / БВ / 825 В</button>
+            <button type="button" onclick="setScenarioFilter('АЛС-АРС / УОС')" data-filter="АЛС-АРС / УОС" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">АЛС-АРС / УОС</button>
+            <button type="button" onclick="setScenarioFilter('Управление / СКИФ')" data-filter="Управление / СКИФ" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Управление / СКИФ</button>
+            <button type="button" onclick="setScenarioFilter('Пожар / Связь / Свет')" data-filter="Пожар / Связь / Свет" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Пожар / Связь / Свет</button>
           </div>
 
           <!-- Быстрый поиск по аварийкам -->
@@ -930,12 +934,16 @@
           <button type="button" onclick="closeScenarioPickerModal()" class="w-8 h-8 rounded-lg surface-elevated border flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 pressable shrink-0" aria-label="Закрыть">✕</button>
         </div>
 
-        <!-- Фильтр по системам внутри модального окна -->
+        <!-- Фильтр по видам неисправностей внутри модального окна -->
         <div class="flex flex-wrap gap-1.5" id="scenarioPickerSystemFilters">
           <button type="button" onclick="setScenarioFilter('all')" data-filter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Все</button>
-          <button type="button" onclick="setScenarioFilter('Электрика')" data-filter="Электрика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Электрика</button>
-          <button type="button" onclick="setScenarioFilter('Пневматика')" data-filter="Пневматика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Пневматика</button>
-          <button type="button" onclick="setScenarioFilter('Механика')" data-filter="Механика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Механика</button>
+          <button type="button" onclick="setScenarioFilter('Двери')" data-filter="Двери" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Двери</button>
+          <button type="button" onclick="setScenarioFilter('К/П и ходовая')" data-filter="К/П и ходовая" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">К/П и ходовая</button>
+          <button type="button" onclick="setScenarioFilter('Тормоза / ТМ / НМ')" data-filter="Тормоза / ТМ / НМ" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Тормоза / ТМ / НМ</button>
+          <button type="button" onclick="setScenarioFilter('Тяга / БВ / 825 В')" data-filter="Тяга / БВ / 825 В" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Тяга / БВ / 825 В</button>
+          <button type="button" onclick="setScenarioFilter('АЛС-АРС / УОС')" data-filter="АЛС-АРС / УОС" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">АЛС-АРС / УОС</button>
+          <button type="button" onclick="setScenarioFilter('Управление / СКИФ')" data-filter="Управление / СКИФ" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Управление / СКИФ</button>
+          <button type="button" onclick="setScenarioFilter('Пожар / Связь / Свет')" data-filter="Пожар / Связь / Свет" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Пожар / Связь / Свет</button>
         </div>
 
         <!-- Поиск внутри модального окна -->
@@ -1928,6 +1936,68 @@
       return Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
     }
 
+    const SCENARIO_CATEGORY_BY_ID = {
+      '14': 'Двери', '22.4': 'Двери', '22.12': 'Двери', '22.21': 'Двери', '22.31': 'Двери',
+      '23.1': 'Двери', '23.2': 'Двери', '23.3': 'Двери', '23.4': 'Двери', '23.5': 'Двери',
+
+      '11': 'К/П и ходовая', '21.4': 'К/П и ходовая', '22.15': 'К/П и ходовая', '22.16': 'К/П и ходовая',
+      '22.18': 'К/П и ходовая', '22.19': 'К/П и ходовая', '22.42': 'К/П и ходовая', '22.47': 'К/П и ходовая',
+      '24.14': 'К/П и ходовая',
+
+      '9': 'Тормоза / ТМ / НМ', '12': 'Тормоза / ТМ / НМ', '13': 'Тормоза / ТМ / НМ', '21.5': 'Тормоза / ТМ / НМ',
+      '22.5': 'Тормоза / ТМ / НМ', '22.8': 'Тормоза / ТМ / НМ', '22.9': 'Тормоза / ТМ / НМ', '22.10': 'Тормоза / ТМ / НМ',
+      '22.11': 'Тормоза / ТМ / НМ', '22.14': 'Тормоза / ТМ / НМ', '22.20': 'Тормоза / ТМ / НМ', '22.28': 'Тормоза / ТМ / НМ',
+      '22.33': 'Тормоза / ТМ / НМ', '22.38': 'Тормоза / ТМ / НМ', '22.40': 'Тормоза / ТМ / НМ', '22.41': 'Тормоза / ТМ / НМ',
+      '25': 'Тормоза / ТМ / НМ', '26': 'Тормоза / ТМ / НМ', '27': 'Тормоза / ТМ / НМ',
+
+      '5': 'Тяга / БВ / 825 В', '10': 'Тяга / БВ / 825 В', '15': 'Тяга / БВ / 825 В', '18': 'Тяга / БВ / 825 В',
+      '19': 'Тяга / БВ / 825 В', '22.13': 'Тяга / БВ / 825 В', '22.17': 'Тяга / БВ / 825 В', '22.24': 'Тяга / БВ / 825 В',
+      '22.27': 'Тяга / БВ / 825 В', '22.30': 'Тяга / БВ / 825 В', '22.32': 'Тяга / БВ / 825 В', '22.34': 'Тяга / БВ / 825 В',
+      '22.36': 'Тяга / БВ / 825 В', '22.37': 'Тяга / БВ / 825 В', '22.39': 'Тяга / БВ / 825 В', '22.46': 'Тяга / БВ / 825 В',
+      '24.9': 'Тяга / БВ / 825 В', '24.10': 'Тяга / БВ / 825 В', '24.11': 'Тяга / БВ / 825 В', '24.12': 'Тяга / БВ / 825 В',
+      '30': 'Тяга / БВ / 825 В', '31': 'Тяга / БВ / 825 В', '32': 'Тяга / БВ / 825 В', '34': 'Тяга / БВ / 825 В',
+
+      '6': 'АЛС-АРС / УОС', '7': 'АЛС-АРС / УОС', '22.6': 'АЛС-АРС / УОС', '22.7': 'АЛС-АРС / УОС',
+      '22.23': 'АЛС-АРС / УОС', '22.25': 'АЛС-АРС / УОС', '22.35': 'АЛС-АРС / УОС', '24.1': 'АЛС-АРС / УОС',
+      '24.3': 'АЛС-АРС / УОС', '24.5': 'АЛС-АРС / УОС', '24.13': 'АЛС-АРС / УОС',
+
+      '4': 'Управление / СКИФ', '8': 'Управление / СКИФ', '17': 'Управление / СКИФ', '20': 'Управление / СКИФ',
+      '21.1': 'Управление / СКИФ', '21.2': 'Управление / СКИФ', '21.3': 'Управление / СКИФ', '22.1': 'Управление / СКИФ',
+      '22.2': 'Управление / СКИФ', '22.3': 'Управление / СКИФ', '22.29': 'Управление / СКИФ', '22.43': 'Управление / СКИФ',
+      '22.44': 'Управление / СКИФ', '22.45': 'Управление / СКИФ', '24.4': 'Управление / СКИФ', '28': 'Управление / СКИФ',
+      '29': 'Управление / СКИФ', '33': 'Управление / СКИФ',
+
+      '3': 'Пожар / Связь / Свет', '16': 'Пожар / Связь / Свет', '22.22': 'Пожар / Связь / Свет', '22.26': 'Пожар / Связь / Свет',
+      '24.2': 'Пожар / Связь / Свет', '24.6': 'Пожар / Связь / Свет', '24.7': 'Пожар / Связь / Свет', '24.8': 'Пожар / Связь / Свет'
+    };
+
+    const SCENARIO_CATEGORY_BADGE_STYLES = {
+      'Двери': 'bg-sky-500/12 text-sky-700 dark:text-sky-400 border-sky-500/25',
+      'К/П и ходовая': 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/25',
+      'Тормоза / ТМ / НМ': 'bg-red-500/12 text-red-700 dark:text-red-400 border-red-500/25',
+      'Тяга / БВ / 825 В': 'bg-orange-500/12 text-orange-700 dark:text-orange-400 border-orange-500/25',
+      'АЛС-АРС / УОС': 'bg-purple-500/12 text-purple-700 dark:text-purple-400 border-purple-500/25',
+      'Управление / СКИФ': 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border-emerald-500/25',
+      'Пожар / Связь / Свет': 'bg-rose-500/12 text-rose-700 dark:text-rose-400 border-rose-500/25'
+    };
+
+    function detectScenarioCategory(id, steps) {
+      const rawId = String(id || (steps && steps[0] && steps[0].id) || '').trim();
+      if (rawId && SCENARIO_CATEGORY_BY_ID[rawId]) return SCENARIO_CATEGORY_BY_ID[rawId];
+      const baseMatch = rawId.match(/^(\d+(?:\.\d+)?)/);
+      if (baseMatch && SCENARIO_CATEGORY_BY_ID[baseMatch[1]]) return SCENARIO_CATEGORY_BY_ID[baseMatch[1]];
+
+      const first = (steps && steps[0]) ? steps[0] : {};
+      const blob = `${first.title || ''} ${first.tag || ''}`.toLowerCase();
+      if (/двер|буд|аод|створк/.test(blob)) return 'Двери';
+      if (/к\/п|колес|букс|юз|пю|муфт|кузов|пневморессор|дпб|тележк|сопротивлен/.test(blob)) return 'К/П и ходовая';
+      if (/тормоз|втб|рвтб|бто|буст|срывн|кос|компрессор|мк|тм|нм|утечк|давлен/.test(blob)) return 'Тормоза / ТМ / НМ';
+      if (/арс|алс|уос|атс|катуш|цм|педал/.test(blob)) return 'АЛС-АРС / УОС';
+      if (/пожар|водород|игла|мво|камер|радиоинформатор|фар|габаритн|огн|препятств/.test(blob)) return 'Пожар / Связь / Свет';
+      if (/бв|825|ткпр|псн|акб|бортсет|накопител|кз|сбор.*схем|тяг|прост/.test(blob)) return 'Тяга / БВ / 825 В';
+      return 'Управление / СКИФ';
+    }
+
     function findEquipmentForStep(stepObj) {
       const list = getEquipmentList();
       const matched = [];
@@ -2099,14 +2169,14 @@
       const idStr = String(id || '').toLowerCase();
       const titleStr = String(first.title || '').toLowerCase();
       const tagStr = String(first.tag || '').toLowerCase();
-      const sysStr = detectSystemForSteps(steps).toLowerCase();
+      const catStr = detectScenarioCategory(id, steps).toLowerCase();
       const qDot = q.replace(/,/g, '.');
       return (
         idStr.includes(qDot) ||
         titleStr.includes(q) ||
         titleStr.includes(qDot) ||
         tagStr.includes(q) ||
-        sysStr.includes(q)
+        catStr.includes(q)
       );
     }
 
@@ -2114,7 +2184,7 @@
       return Object.keys(db.scenarios || {})
         .filter(id => {
           const steps = db.scenarios[id];
-          if (scenarioSystemFilter !== 'all' && detectSystemForSteps(steps) !== scenarioSystemFilter) return false;
+          if (scenarioSystemFilter !== 'all' && detectScenarioCategory(id, steps) !== scenarioSystemFilter) return false;
           return matchesSearchQuery(id, steps, scenarioSearchQuery);
         })
         .sort(compareIdsNatural);
@@ -2209,7 +2279,7 @@
       }
 
       const isDone = completedScenarios.has(String(id));
-      const sys = detectSystemForSteps(steps);
+      const sys = detectScenarioCategory(id, steps);
       const branching = isBranchingScenario(steps);
 
       numBadge.textContent = isDone ? `✓ ${id}` : String(id);
@@ -2262,7 +2332,7 @@
         if (steps.length === 0) return;
         const isDone = completedScenarios.has(String(id));
         const isCurrent = String(id) === String(currentScenarioId);
-        const sys = detectSystemForSteps(steps);
+        const sys = detectScenarioCategory(id, steps);
         const branching = isBranchingScenario(steps);
         const title = steps[0].title || `Ситуация ${id}`;
 
@@ -2299,12 +2369,7 @@
         titleEl.textContent = title;
         body.appendChild(titleEl);
 
-        const sysBadgeStyles = {
-          'Электрика': 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/25',
-          'Пневматика': 'bg-sky-500/12 text-sky-700 dark:text-sky-400 border-sky-500/25',
-          'Механика': 'bg-orange-500/12 text-orange-700 dark:text-orange-400 border-orange-500/25',
-        };
-        const sysCls = sysBadgeStyles[sys] || 'surface-elevated text-neutral-600 dark:text-neutral-300';
+        const sysCls = SCENARIO_CATEGORY_BADGE_STYLES[sys] || 'surface-elevated text-neutral-600 dark:text-neutral-300';
 
         const meta = document.createElement('div');
         meta.className = 'flex items-center gap-2 flex-wrap';
@@ -2591,7 +2656,7 @@
       const canGoBack = branching ? (scenarioPath.length > 0 && !isScenarioComplete) : (currentScenarioStep > 1 && !isScenarioComplete);
       stepBackBtn.classList.toggle('hidden', !canGoBack);
 
-      document.getElementById('scenarioTag').textContent = (curStepObj.system || detectSystemForSteps(sortedSteps) || curStepObj.tag || 'АВАРИЯ').toUpperCase();
+      document.getElementById('scenarioTag').textContent = detectScenarioCategory(currentScenarioId, sortedSteps).toUpperCase();
       renderEquipmentChips('scenarioEquipmentBox', 'scenarioEquipmentChips', curStepObj);
       document.getElementById('scenarioTitle').textContent = curStepObj.title;
       const scInstrBtn = document.getElementById('scenarioReadInstructionBtn');
