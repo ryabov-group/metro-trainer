@@ -602,6 +602,10 @@
             <span class="font-mono font-bold text-green-600 dark:text-green-400 tabular" id="countProcedures">0</span>
           </div>
           <div class="flex justify-between items-center">
+            <span class="text-neutral-500 dark:text-neutral-400">Полные инструкции (разделы)</span>
+            <span class="font-mono font-bold text-green-600 dark:text-green-400 tabular" id="countInstructions">0</span>
+          </div>
+          <div class="flex justify-between items-center">
             <span class="text-neutral-500 dark:text-neutral-400">Тесты по оборудованию 81-775</span>
             <span class="font-mono font-bold text-amber-600 dark:text-amber-400 tabular" id="countEquipmentTests">0</span>
           </div>
@@ -759,6 +763,7 @@
       equipmentTests: [],
       scenarios: {},
       procedures: {},
+      instructions: {},
       equipment: [],
       stats: {
         pteCorrect: 0,
@@ -909,11 +914,15 @@
     }
 
     function saveLocalData() {
-      localStorage.setItem('metro_db', JSON.stringify(db));
-      localStorage.setItem('metro_stats', JSON.stringify(db.stats));
-      localStorage.setItem('metro_mistakes', JSON.stringify([...mistakeIds]));
-      localStorage.setItem('metro_done_scenarios', JSON.stringify([...completedScenarios]));
-      localStorage.setItem('metro_done_procedures', JSON.stringify([...completedProcedures]));
+      try {
+        localStorage.setItem('metro_db', JSON.stringify(db));
+        localStorage.setItem('metro_stats', JSON.stringify(db.stats));
+        localStorage.setItem('metro_mistakes', JSON.stringify([...mistakeIds]));
+        localStorage.setItem('metro_done_scenarios', JSON.stringify([...completedScenarios]));
+        localStorage.setItem('metro_done_procedures', JSON.stringify([...completedProcedures]));
+      } catch (e) {
+        console.warn('Не удалось сохранить в localStorage:', e);
+      }
       updateUIStats();
     }
 
@@ -921,6 +930,11 @@
       document.getElementById('countPte').textContent = db.pte ? db.pte.length : 0;
       document.getElementById('countScenarios').textContent = db.scenarios ? Object.keys(db.scenarios).length : 0;
       document.getElementById('countProcedures').textContent = db.procedures ? Object.keys(db.procedures).length : 0;
+      const instrCountEl = document.getElementById('countInstructions');
+      if (instrCountEl) {
+        const mergedInstr = { ...PROCEDURE_INSTRUCTIONS, ...(db.instructions || {}) };
+        instrCountEl.textContent = Object.keys(mergedInstr).length;
+      }
       document.getElementById('countEquipmentTests').textContent = getEquipmentTestsList().length;
       document.getElementById('countEquipment').textContent = getEquipmentList().length;
       document.getElementById('lastUpdated').textContent = db.lastUpdated || '—';
@@ -2344,31 +2358,32 @@
     }
 
     function getInstructionForProcedure(procId, title) {
+      const store = { ...PROCEDURE_INSTRUCTIONS, ...(db.instructions || {}) };
       const idStr = String(procId || '').trim();
-      if (PROCEDURE_INSTRUCTIONS[idStr]) return PROCEDURE_INSTRUCTIONS[idStr];
+      if (store[idStr]) return store[idStr];
       const t = String(title || '').toLowerCase();
-      if (t.includes('раздел 3')) return PROCEDURE_INSTRUCTIONS['1'];
-      if (t.includes('раздел 4') || t.includes('без подачи 825')) return PROCEDURE_INSTRUCTIONS['2.1'];
-      if (t.includes('раздел 5') || t.includes('с подачей 825')) return PROCEDURE_INSTRUCTIONS['2.2'];
-      if (t.includes('6.1.8') || t.includes('накопител')) return PROCEDURE_INSTRUCTIONS['18'];
-      if (t.includes('6.1.9') || t.includes('выезд из дальнего')) return PROCEDURE_INSTRUCTIONS['19.1'];
-      if (t.includes('9.1.16') || t.includes('заезд в дальний')) return PROCEDURE_INSTRUCTIONS['19.2'];
-      if (t.includes('6.2')) return PROCEDURE_INSTRUCTIONS['6'];
-      if (t.includes('6.3')) return PROCEDURE_INSTRUCTIONS['8'];
-      if (t.includes('9.2')) return PROCEDURE_INSTRUCTIONS['5'];
-      if (t.includes('9.3')) return PROCEDURE_INSTRUCTIONS['7'];
-      if (t.includes('6.1') || t.includes('раздел 6')) return PROCEDURE_INSTRUCTIONS['3'];
-      if (t.includes('9.1') || t.includes('раздел 9')) return PROCEDURE_INSTRUCTIONS['4'];
-      if (t.includes('раздел 10')) return PROCEDURE_INSTRUCTIONS['9'];
-      if (t.includes('раздел 11')) return PROCEDURE_INSTRUCTIONS['10'];
-      if (t.includes('раздел 7')) return PROCEDURE_INSTRUCTIONS['11'];
-      if (t.includes('8.1')) return PROCEDURE_INSTRUCTIONS['12.1'];
-      if (t.includes('8.2') || t.includes('раздел 8')) return PROCEDURE_INSTRUCTIONS['12.2'];
-      if (t.includes('12.1')) return PROCEDURE_INSTRUCTIONS['13'];
-      if (t.includes('12.2') || t.includes('раздел 12')) return PROCEDURE_INSTRUCTIONS['14'];
-      if (t.includes('13.6') || t.includes('в одно лицо')) return PROCEDURE_INSTRUCTIONS['15'];
-      if (t.includes('13.4') || t.includes('в два лица')) return PROCEDURE_INSTRUCTIONS['16'];
-      if (t.includes('раздел 16') || t.includes('резервом')) return PROCEDURE_INSTRUCTIONS['17'];
+      if (t.includes('раздел 3')) return store['1'];
+      if (t.includes('раздел 4') || t.includes('без подачи 825')) return store['2.1'];
+      if (t.includes('раздел 5') || t.includes('с подачей 825')) return store['2.2'];
+      if (t.includes('6.1.8') || t.includes('накопител')) return store['18'];
+      if (t.includes('6.1.9') || t.includes('выезд из дальнего')) return store['19.1'];
+      if (t.includes('9.1.16') || t.includes('заезд в дальний')) return store['19.2'];
+      if (t.includes('6.2')) return store['6'];
+      if (t.includes('6.3')) return store['8'];
+      if (t.includes('9.2')) return store['5'];
+      if (t.includes('9.3')) return store['7'];
+      if (t.includes('6.1') || t.includes('раздел 6')) return store['3'];
+      if (t.includes('9.1') || t.includes('раздел 9')) return store['4'];
+      if (t.includes('раздел 10')) return store['9'];
+      if (t.includes('раздел 11')) return store['10'];
+      if (t.includes('раздел 7')) return store['11'];
+      if (t.includes('8.1')) return store['12.1'];
+      if (t.includes('8.2') || t.includes('раздел 8')) return store['12.2'];
+      if (t.includes('12.1')) return store['13'];
+      if (t.includes('12.2') || t.includes('раздел 12')) return store['14'];
+      if (t.includes('13.6') || t.includes('в одно лицо')) return store['15'];
+      if (t.includes('13.4') || t.includes('в два лица')) return store['16'];
+      if (t.includes('раздел 16') || t.includes('резервом')) return store['17'];
       return null;
     }
 
@@ -2609,6 +2624,37 @@
           console.info('Лист Equipment не найден — используется встроенный справочник 81-775.');
         }
 
+        // Опциональная загрузка листа Instructions (полные тексты инструкций для вкладки «Приёмка»)
+        try {
+          const instrRes = await fetch(`https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=Instructions`);
+          if (instrRes.ok) {
+            const instrText = await instrRes.text();
+            const instrRows = parseCSV(instrText).filter(r => r.some(c => c && c.trim() !== ''));
+            const hdr = (instrRows[0] || []).map(h => (h || '').toLowerCase().trim());
+            const isInstrSheet =
+              hdr.length >= 3 &&
+              (hdr[0] === 'id' || hdr[0] === '№' || hdr[0].includes('номер')) &&
+              (hdr[1].includes('title') || hdr[1].includes('заголов') || hdr[1].includes('назван')) &&
+              (hdr[2].includes('text') || hdr[2].includes('текст') || hdr[2].includes('инструкц'));
+            if (isInstrSheet) {
+              const parsedInstr = {};
+              instrRows.slice(1).forEach(row => {
+                const pid = (row[0] || '').trim();
+                const title = (row[1] || '').trim();
+                const text = (row[2] || '').trim();
+                if (pid && text) {
+                  parsedInstr[pid] = { title: title || `Инструкция ${pid}`, text };
+                }
+              });
+              if (Object.keys(parsedInstr).length > 0) {
+                db.instructions = parsedInstr;
+              }
+            }
+          }
+        } catch (instrErr) {
+          console.info('Лист Instructions не найден — используются встроенные тексты инструкций.');
+        }
+
         db.lastUpdated = new Date().toLocaleString('ru-RU');
         saveLocalData();
         initSelectors();
@@ -2625,30 +2671,39 @@
     }
 
     function parseCSV(text) {
-      const lines = text.split(/\r?\n/);
-      return lines.map(line => {
-        const result = [];
-        let cur = '';
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const char = line[i];
-          if (char === '"') {
-            if (inQuotes && line[i + 1] === '"') {
-              cur += '"';
-              i++;
-            } else {
-              inQuotes = !inQuotes;
-            }
-          } else if (char === ',' && !inQuotes) {
-            result.push(cur.trim());
-            cur = '';
+      const rows = [];
+      let row = [];
+      let cur = '';
+      let inQuotes = false;
+      const src = String(text || '').replace(/^\uFEFF/, '');
+
+      for (let i = 0; i < src.length; i++) {
+        const char = src[i];
+        if (char === '"') {
+          if (inQuotes && src[i + 1] === '"') {
+            cur += '"';
+            i++;
           } else {
-            cur += char;
+            inQuotes = !inQuotes;
           }
+        } else if (char === ',' && !inQuotes) {
+          row.push(cur.trim());
+          cur = '';
+        } else if ((char === '\n' || char === '\r') && !inQuotes) {
+          if (char === '\r' && src[i + 1] === '\n') i++;
+          row.push(cur.trim());
+          rows.push(row);
+          row = [];
+          cur = '';
+        } else {
+          cur += char;
         }
-        result.push(cur.trim());
-        return result;
-      });
+      }
+      if (cur.length > 0 || row.length > 0) {
+        row.push(cur.trim());
+        rows.push(row);
+      }
+      return rows;
     }
 
     function resetStats() {
