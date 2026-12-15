@@ -112,15 +112,39 @@
     }
 
     .safe-top-offset {
-      top: calc(1rem + env(safe-area-inset-top));
+      top: calc(0.75rem + env(safe-area-inset-top));
     }
 
-    .safe-bottom {
-      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
+    .safe-nav {
+      padding-bottom: calc(0.45rem + env(safe-area-inset-bottom));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    .safe-modal-backdrop {
+      padding-top: calc(0.75rem + env(safe-area-inset-top));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    .safe-modal-sheet {
+      max-height: calc(100vh - env(safe-area-inset-top) - 0.75rem);
+      max-height: calc(100dvh - env(safe-area-inset-top) - 0.75rem);
+    }
+
+    .safe-bottom-sheet {
+      padding-bottom: calc(1rem + env(safe-area-inset-bottom)) !important;
+    }
+
+    .safe-lightbox {
+      padding-top: calc(3.75rem + env(safe-area-inset-top));
+      padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+      padding-left: calc(0.75rem + env(safe-area-inset-left));
+      padding-right: calc(0.75rem + env(safe-area-inset-right));
     }
 
     .main-pad-bottom {
-      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+      padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
     }
 
     .pressable {
@@ -155,7 +179,7 @@
   <div id="toast" class="fixed safe-top-offset left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl backdrop-blur-md transition-all text-center"></div>
 
   <!-- ВЕРХНЯЯ ШАПКА -->
-  <header class="sticky top-0 z-30 surface-bar backdrop-blur-xl border-b safe-top">
+  <header class="sticky top-0 z-30 surface-bar backdrop-blur-xl border-b safe-top" style="padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right);">
     <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 shrink-0 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center font-extrabold text-white text-sm shadow-md shadow-red-900/30">
@@ -655,7 +679,7 @@
   </main>
 
   <!-- ПОЛНОЭКРАННЫЙ ПРОСМОТР ИЛЛЮСТРАЦИИ К ВОПРОСУ -->
-  <div id="questionLightbox" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/90 backdrop-blur-md p-3 sm:p-6" onclick="if(event.target===this) closeQuestionLightbox()">
+  <div id="questionLightbox" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-black/90 backdrop-blur-md safe-lightbox" onclick="if(event.target===this) closeQuestionLightbox()">
     <button
       type="button"
       onclick="closeQuestionLightbox()"
@@ -666,13 +690,13 @@
       id="questionLightboxImg"
       src=""
       alt="Увеличенная иллюстрация"
-      class="max-w-full max-h-[88vh] object-contain rounded-xl bg-white p-2 shadow-2xl animate-fade-up"
+      class="max-w-full max-h-full object-contain rounded-xl bg-white p-2 shadow-2xl animate-fade-up"
     />
   </div>
 
   <!-- МОДАЛЬНАЯ КАРТОЧКА ОБОРУДОВАНИЯ (BOTTOM SHEET) -->
-  <div id="equipmentModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-0 sm:p-4" onclick="if(event.target===this) closeEquipmentModal()">
-    <div class="w-full max-w-lg surface-card border rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl animate-fade-up safe-bottom max-h-[85vh] overflow-y-auto">
+  <div id="equipmentModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm safe-modal-backdrop sm:p-4" onclick="if(event.target===this) closeEquipmentModal()">
+    <div class="w-full max-w-lg surface-card border border-b-0 sm:border-b rounded-t-2xl sm:rounded-2xl px-5 pt-5 shadow-2xl animate-fade-up safe-bottom-sheet safe-modal-sheet overflow-y-auto">
       <div class="flex items-start justify-between gap-3 mb-3">
         <div>
           <span id="eqModalSystem" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md mb-1.5"></span>
@@ -701,8 +725,8 @@
   </div>
 
   <!-- МОДАЛЬНОЕ ОКНО ПОЛНОЙ ИНСТРУКЦИИ (№ ТЧ-21-01.775/2026Э) -->
-  <div id="instructionModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4" onclick="if(event.target===this) closeProcedureInstructionModal()">
-    <div class="w-full max-w-xl surface-card border rounded-t-2xl sm:rounded-2xl shadow-2xl animate-fade-up flex flex-col max-h-[90vh] overflow-hidden">
+  <div id="instructionModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm safe-modal-backdrop sm:p-4" onclick="if(event.target===this) closeProcedureInstructionModal()">
+    <div class="w-full max-w-xl surface-card border border-b-0 sm:border-b rounded-t-2xl sm:rounded-2xl shadow-2xl animate-fade-up flex flex-col safe-modal-sheet overflow-hidden">
       <!-- Шапка модального окна -->
       <div class="p-4 sm:p-5 border-b border-[var(--border-main)] shrink-0 space-y-3">
         <div class="flex items-start justify-between gap-3">
@@ -733,7 +757,7 @@
       <div id="instrModalBody" class="p-4 sm:p-5 overflow-y-auto space-y-2.5 text-[13px] leading-relaxed text-neutral-800 dark:text-neutral-200 flex-1"></div>
 
       <!-- Нижняя кнопка закрытия -->
-      <div class="p-3.5 sm:p-4 border-t border-[var(--border-main)] shrink-0 safe-bottom">
+      <div class="px-3.5 pt-3.5 sm:px-4 sm:pt-4 border-t border-[var(--border-main)] shrink-0 safe-bottom-sheet">
         <button id="instrModalCloseBtn" type="button" onclick="closeProcedureInstructionModal()" class="w-full py-2.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-400 text-white dark:text-neutral-950 text-xs font-bold pressable">
           Закрыть и вернуться к тренировке
         </button>
@@ -742,7 +766,7 @@
   </div>
 
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 surface-bar backdrop-blur-xl border-t safe-bottom">
+  <nav class="fixed bottom-0 left-0 right-0 z-40 surface-bar backdrop-blur-xl border-t safe-nav">
     <div class="max-w-xl mx-auto grid grid-cols-5 px-1 pt-2">
       <button onclick="switchTab('pte')" id="nav-pte" class="flex flex-col items-center gap-1 py-1 text-amber-600 dark:text-amber-400 pressable">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
