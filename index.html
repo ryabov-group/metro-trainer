@@ -452,7 +452,7 @@
       </div>
     </section>
 
-    <!-- ==================== ВКЛАДКА 3: ПРИЁМКА / ЛИНИЯ (ИНСТРУКЦИЯ) ==================== -->
+    <!-- ==================== ВКЛАДКА 3: ПРИЁМКА / ЛИНИЯ (СБОРКА ПОРЯДКА) ==================== -->
     <section id="tab-procedures" class="tab-content hidden space-y-3.5">
       <div class="surface-card border rounded-2xl overflow-hidden">
         <div class="h-1 bg-neutral-200 dark:bg-neutral-900 w-full">
@@ -499,22 +499,25 @@
             <select id="procedureSelector" onchange="loadProcedure(this.value)" class="w-full surface-inset text-neutral-900 dark:text-neutral-100 border rounded-xl py-2.5 pl-3 pr-9 text-xs sm:text-sm font-medium focus:outline-none focus:border-green-500 transition-colors"></select>
           </div>
 
-          <!-- Статус инструкции -->
+          <!-- Статус сборки -->
           <div class="flex items-center justify-between gap-2 mb-3">
             <span id="procedureTag" class="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-green-500/15 text-green-700 dark:text-green-400 border border-green-500/25">ИНСТРУКЦИЯ</span>
             <div class="flex items-center gap-2">
-              <button id="procedureResetChecksBtn" onclick="resetProcedureChecks()" class="hidden text-[11px] text-neutral-600 dark:text-neutral-300 px-2 py-0.5 rounded-md surface-elevated border pressable">Сбросить отметки</button>
-              <span id="procedureStepCounter" class="text-xs font-mono tabular text-green-600 dark:text-green-400">Шагов: 0</span>
+              <button id="procedureResetChecksBtn" onclick="resetProcedureSelection()" class="hidden text-[11px] text-neutral-600 dark:text-neutral-300 px-2 py-0.5 rounded-md surface-elevated border pressable">Сбросить</button>
+              <span id="procedureStepCounter" class="text-xs font-mono tabular text-green-600 dark:text-green-400">Выбрано: 0 / 0</span>
             </div>
           </div>
 
           <!-- Заголовок -->
-          <div class="mb-4">
+          <div class="mb-3.5">
             <h2 id="procedureTitle" class="text-[15px] sm:text-base font-bold text-neutral-900 dark:text-neutral-100 leading-snug">Загрузите базу на вкладке «База»</h2>
-            <p id="procedurePrompt" class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Нажимайте на пункты, чтобы отмечать выполненные действия:</p>
+            <p id="procedurePrompt" class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Нажимайте на пункты в правильной последовательности от 1-го к последнему:</p>
           </div>
 
-          <!-- Полный пошаговый список инструкции (чек-лист) -->
+          <!-- Баннер результата проверки (ошибка или верная последовательность) -->
+          <div id="procedureFeedbackBanner" class="hidden mb-3.5 p-3.5 rounded-xl border text-xs leading-relaxed animate-fade-up"></div>
+
+          <!-- Список пунктов (изначально вразнобой -> после верного выбора выстраивается по порядку) -->
           <div id="procedureStepsList" class="space-y-2.5"></div>
 
           <!-- Связанное оборудование состава -->
@@ -743,7 +746,9 @@
     let scenarioErrorsInRun = 0;
 
     let currentProcedureId = '';
-    let checkedProcedureSteps = new Set();
+    let procedureShuffledSteps = [];
+    let procedureSelectedOrder = [];
+    let procedureCheckState = 'selecting'; // 'selecting' | 'wrong' | 'solved' 
 
     let toastTimer = null;
 
@@ -1969,34 +1974,95 @@
       }
     }
 
-    // ==================== РЕГЛАМЕНТЫ (ПРИЁМКА / ЛИНИЯ — ИНСТРУКЦИЯ) ====================
+    // ==================== РЕГЛАМЕНТЫ (ПРИЁМКА / ЛИНИЯ — СБОРКА ПОРЯДКА) ====================
+    function shuffleProcedureItems(sortedSteps) {
+      const items = sortedSteps.map((stepObj, idx) => ({ origIdx: idx, stepObj }));
+      if (items.length <= 1) return items;
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const arr = [...items];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        if (arr.some((item, pos) => item.origIdx !== pos)) {
+          return arr;
+        }
+      }
+      // Гарантированный сдвиг, если случайно совпало
+      return [...items.slice(1), items[0]];
+    }
+
     function loadProcedure(id) {
       if (!id || !db.procedures[id]) return;
       currentProcedureId = id;
-      checkedProcedureSteps = new Set();
+      const steps = db.procedures[id] || [];
+      const sortedSteps = [...steps].sort((a, b) => a.step - b.step);
+      procedureShuffledSteps = shuffleProcedureItems(sortedSteps);
+      procedureSelectedOrder = [];
+      procedureCheckState = sortedSteps.length <= 1 ? 'solved' : 'selecting';
       document.getElementById('procedureSelector').value = id;
       renderProcedure();
     }
 
-    function toggleProcedureStepCheck(stepIndex) {
-      if (checkedProcedureSteps.has(stepIndex)) {
-        checkedProcedureSteps.delete(stepIndex);
-      } else {
-        checkedProcedureSteps.add(stepIndex);
+    function onProcedureCardTap(origIdx) {
+      if (procedureCheckState === 'solved') return;
+      const steps = db.procedures[currentProcedureId] || [];
+      const totalSteps = steps.length;
+      if (totalSteps === 0) return;
+
+      const existingPos = procedureSelectedOrder.indexOf(origIdx);
+      if (existingPos !== -1) {
+        // Снять выбор с уже выбранного пункта (остальные перенумеруются)
+        procedureSelectedOrder.splice(existingPos, 1);
+        procedureCheckState = 'selecting';
+        renderProcedure();
+        return;
       }
 
-      const steps = db.procedures[currentProcedureId] || [];
-      if (steps.length > 0 && checkedProcedureSteps.size === steps.length && !completedProcedures.has(String(currentProcedureId))) {
-        completedProcedures.add(String(currentProcedureId));
-        db.stats.proceduresDone = completedProcedures.size;
-        saveLocalData();
-        refreshProcedureSelector();
+      if (procedureCheckState === 'wrong') {
+        procedureCheckState = 'selecting';
       }
+
+      procedureSelectedOrder.push(origIdx);
+
+      // Когда выбраны все пункты — автоматически проверяем последовательность
+      if (procedureSelectedOrder.length === totalSteps) {
+        const isAllCorrect = procedureSelectedOrder.every((val, pos) => val === pos);
+        db.stats.totalAttempts++;
+        if (isAllCorrect) {
+          procedureCheckState = 'solved';
+          db.stats.correctAttempts++;
+          if (!completedProcedures.has(String(currentProcedureId))) {
+            completedProcedures.add(String(currentProcedureId));
+            db.stats.proceduresDone = completedProcedures.size;
+          }
+          saveLocalData();
+          refreshProcedureSelector();
+          showToast('Верно! Пункты выстроены по инструкции', 'success');
+        } else {
+          procedureCheckState = 'wrong';
+          saveLocalData();
+          showToast('Есть ошибки в очередности — проверьте красные пункты', 'error');
+        }
+      }
+
       renderProcedure();
     }
 
-    function resetProcedureChecks() {
-      checkedProcedureSteps.clear();
+    function resetProcedureSelection() {
+      if (procedureCheckState === 'solved') {
+        loadProcedure(currentProcedureId);
+        return;
+      }
+      procedureSelectedOrder = [];
+      procedureCheckState = 'selecting';
+      renderProcedure();
+    }
+
+    function revealCorrectProcedureOrder() {
+      const steps = db.procedures[currentProcedureId] || [];
+      procedureSelectedOrder = steps.map((_, idx) => idx);
+      procedureCheckState = 'solved';
       renderProcedure();
     }
 
@@ -2026,22 +2092,72 @@
 
       const sortedSteps = [...steps].sort((a, b) => a.step - b.step);
       const totalSteps = sortedSteps.length;
-      const checkedCount = checkedProcedureSteps.size;
+      const selectedCount = procedureSelectedOrder.length;
+      const isSolved = procedureCheckState === 'solved';
+      const isWrong = procedureCheckState === 'wrong';
 
-      document.getElementById('procedureStepCounter').textContent = checkedCount > 0
-        ? `Выполнено: ${checkedCount} / ${totalSteps}`
-        : `Шагов: ${totalSteps}`;
-      document.getElementById('procedureProgress').style.width = totalSteps > 0
-        ? `${(checkedCount / totalSteps) * 100}%`
-        : '0%';
+      const progressEl = document.getElementById('procedureProgress');
+      const counterEl = document.getElementById('procedureStepCounter');
+      const resetBtn = document.getElementById('procedureResetChecksBtn');
+      const promptEl = document.getElementById('procedurePrompt');
+      const bannerEl = document.getElementById('procedureFeedbackBanner');
 
-      document.getElementById('procedureResetChecksBtn').classList.toggle('hidden', checkedCount === 0);
+      if (isSolved) {
+        counterEl.textContent = `Готово: ${totalSteps} / ${totalSteps}`;
+        counterEl.className = 'text-xs font-mono tabular text-green-600 dark:text-green-400';
+        progressEl.style.width = '100%';
+        progressEl.className = 'h-full bg-green-500 transition-all duration-300';
+        resetBtn.textContent = 'Перемешать заново';
+        resetBtn.classList.remove('hidden');
+        promptEl.textContent = 'Итоговая последовательность по инструкции (от 1-го шага к последнему):';
+
+        bannerEl.className = 'mb-3.5 p-3.5 rounded-xl border border-green-500/30 bg-green-500/10 text-xs leading-relaxed text-green-800 dark:text-green-300 animate-fade-up flex items-center gap-2.5';
+        bannerEl.innerHTML = `
+          <span class="w-6 h-6 rounded-lg bg-green-600 dark:bg-green-500 text-white dark:text-black font-bold flex items-center justify-center shrink-0">✓</span>
+          <div>
+            <div class="font-bold">Правильная последовательность выстроена</div>
+            <div class="opacity-85 mt-0.5">Повторите шаги по порядку с пояснениями ниже.</div>
+          </div>
+        `;
+        bannerEl.classList.remove('hidden');
+      } else if (isWrong) {
+        const wrongCount = procedureSelectedOrder.filter((val, pos) => val !== pos).length;
+        counterEl.textContent = `Ошибок: ${wrongCount}`;
+        counterEl.className = 'text-xs font-mono tabular text-red-600 dark:text-red-400';
+        progressEl.style.width = '100%';
+        progressEl.className = 'h-full bg-red-500 transition-all duration-300';
+        resetBtn.textContent = 'Сбросить';
+        resetBtn.classList.remove('hidden');
+        promptEl.textContent = 'Нажмите на неверные пункты, чтобы снять их, или сбросьте выбор:';
+
+        bannerEl.className = 'mb-3.5 p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 text-xs leading-relaxed text-red-800 dark:text-red-300 animate-fade-up space-y-2.5';
+        bannerEl.innerHTML = `
+          <div>
+            <div class="font-bold">Последовательность неверна (ошибок: ${wrongCount} из ${totalSteps})</div>
+            <div class="opacity-85 mt-0.5">Зелёным отмечены пункты на своём месте, красным — не на своём.</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="resetProcedureSelection()" class="px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold text-[11px] pressable">Сбросить выбор</button>
+            <button type="button" onclick="revealCorrectProcedureOrder()" class="px-3 py-1.5 rounded-lg surface-elevated border text-neutral-800 dark:text-neutral-200 font-semibold text-[11px] pressable">Показать верный порядок</button>
+          </div>
+        `;
+        bannerEl.classList.remove('hidden');
+      } else {
+        counterEl.textContent = `Выбрано: ${selectedCount} / ${totalSteps}`;
+        counterEl.className = 'text-xs font-mono tabular text-amber-600 dark:text-amber-400';
+        progressEl.style.width = totalSteps > 0 ? `${(selectedCount / totalSteps) * 100}%` : '0%';
+        progressEl.className = 'h-full bg-amber-500 transition-all duration-300';
+        resetBtn.textContent = 'Сбросить';
+        resetBtn.classList.toggle('hidden', selectedCount === 0);
+        promptEl.textContent = 'Пункты перемешаны. Нажимайте на них в правильной очерёдности (1, 2, 3...):';
+        bannerEl.classList.add('hidden');
+      }
 
       const firstStep = sortedSteps[0];
       document.getElementById('procedureTag').textContent = (firstStep.system || detectSystemForSteps(sortedSteps) || firstStep.tag || 'ИНСТРУКЦИЯ').toUpperCase();
       document.getElementById('procedureTitle').textContent = firstStep.title;
 
-      // Собираем всё оборудование, упоминаемое в шагах этого регламента
+      // Оборудование регламента
       const combinedStep = {
         title: firstStep.title || '',
         action: sortedSteps.map(s => s.action || '').join(' '),
@@ -2053,44 +2169,88 @@
       const listBox = document.getElementById('procedureStepsList');
       listBox.innerHTML = '';
 
-      sortedSteps.forEach((s, idx) => {
-        const isChecked = checkedProcedureSteps.has(idx);
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.onclick = () => toggleProcedureStepCheck(idx);
-        card.className = isChecked
-          ? 'w-full text-left p-3.5 rounded-xl border border-green-600/50 dark:border-green-500/50 bg-green-500/10 flex items-start gap-3 transition-all pressable'
-          : 'w-full text-left p-3.5 rounded-xl border surface-inset hover:border-neutral-400 dark:hover:border-neutral-600 flex items-start gap-3 transition-all pressable';
+      if (isSolved) {
+        // Выстраиваем пункты строго в правильном порядке инструкции (от 1-го к последнему)
+        sortedSteps.forEach((s, idx) => {
+          const card = document.createElement('div');
+          card.className = 'w-full text-left p-3.5 rounded-xl border border-green-600/45 dark:border-green-500/45 bg-green-500/10 flex items-start gap-3 animate-fade-up';
 
-        const badge = document.createElement('span');
-        badge.className = isChecked
-          ? 'w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0 bg-green-600 dark:bg-green-500 text-white dark:text-black mt-0.5'
-          : 'w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0 surface-elevated text-neutral-600 dark:text-neutral-400 mt-0.5';
-        badge.textContent = isChecked ? '✓' : String(idx + 1);
+          const badge = document.createElement('span');
+          badge.className = 'w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0 bg-green-600 dark:bg-green-500 text-white dark:text-black mt-0.5';
+          badge.textContent = String(idx + 1);
 
-        const body = document.createElement('div');
-        body.className = 'min-w-0 flex-1 space-y-1';
+          const body = document.createElement('div');
+          body.className = 'min-w-0 flex-1 space-y-1';
 
-        const actionEl = document.createElement('div');
-        actionEl.className = isChecked
-          ? 'text-[13px] leading-snug font-medium text-green-800 dark:text-green-200 line-through decoration-green-600/50'
-          : 'text-[13px] leading-snug font-medium text-neutral-900 dark:text-neutral-100';
-        actionEl.textContent = s.action || '';
-        body.appendChild(actionEl);
+          const actionEl = document.createElement('div');
+          actionEl.className = 'text-[13px] leading-snug font-medium text-green-900 dark:text-green-100';
+          actionEl.textContent = s.action || '';
+          body.appendChild(actionEl);
 
-        if (s.explanation) {
-          const expEl = document.createElement('div');
-          expEl.className = isChecked
-            ? 'text-[11.5px] leading-relaxed text-green-700/80 dark:text-green-300/75'
-            : 'text-[11.5px] leading-relaxed text-neutral-500 dark:text-neutral-400';
-          expEl.textContent = s.explanation;
-          body.appendChild(expEl);
-        }
+          if (s.explanation) {
+            const expEl = document.createElement('div');
+            expEl.className = 'text-[11.5px] leading-relaxed text-neutral-600 dark:text-neutral-400';
+            expEl.textContent = s.explanation;
+            body.appendChild(expEl);
+          }
 
-        card.appendChild(badge);
-        card.appendChild(body);
-        listBox.appendChild(card);
-      });
+          card.appendChild(badge);
+          card.appendChild(body);
+          listBox.appendChild(card);
+        });
+      } else {
+        // Отображаем перемешанные пункты для самостоятельного выбора очерёдности
+        procedureShuffledSteps.forEach((item) => {
+          const chosenPos = procedureSelectedOrder.indexOf(item.origIdx);
+          const isSelected = chosenPos !== -1;
+          const isPosCorrect = isWrong && isSelected && chosenPos === item.origIdx;
+          const isPosWrong = isWrong && isSelected && chosenPos !== item.origIdx;
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.onclick = () => onProcedureCardTap(item.origIdx);
+
+          let cardCls = 'w-full text-left p-3.5 rounded-xl border flex items-start gap-3 transition-all pressable ';
+          let badgeCls = 'w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0 mt-0.5 ';
+          let badgeText = '•';
+
+          if (isPosCorrect) {
+            cardCls += 'border-green-600/60 dark:border-green-500/60 bg-green-500/12 text-green-900 dark:text-green-100';
+            badgeCls += 'bg-green-600 dark:bg-green-500 text-white dark:text-black';
+            badgeText = String(chosenPos + 1);
+          } else if (isPosWrong) {
+            cardCls += 'border-red-600/60 dark:border-red-500/60 bg-red-500/12 text-red-900 dark:text-red-100';
+            badgeCls += 'bg-red-600 dark:bg-red-500 text-white';
+            badgeText = String(chosenPos + 1);
+          } else if (isSelected) {
+            cardCls += 'border-amber-500 dark:border-amber-400 bg-amber-500/12 text-neutral-950 dark:text-amber-100';
+            badgeCls += 'bg-amber-500 dark:bg-amber-400 text-neutral-950';
+            badgeText = String(chosenPos + 1);
+          } else {
+            cardCls += 'surface-inset hover:border-neutral-400 dark:hover:border-neutral-600 text-neutral-800 dark:text-neutral-200';
+            badgeCls += 'surface-elevated text-neutral-400 dark:text-neutral-500';
+            badgeText = '○';
+          }
+
+          card.className = cardCls;
+
+          const badge = document.createElement('span');
+          badge.className = badgeCls;
+          badge.textContent = badgeText;
+
+          const body = document.createElement('div');
+          body.className = 'min-w-0 flex-1';
+
+          const actionEl = document.createElement('div');
+          actionEl.className = 'text-[13px] leading-snug font-medium';
+          actionEl.textContent = item.stepObj.action || '';
+          body.appendChild(actionEl);
+
+          card.appendChild(badge);
+          card.appendChild(body);
+          listBox.appendChild(card);
+        });
+      }
 
       const allKeys = getFilteredProcedureKeys();
       document.getElementById('procedureNavRow').classList.toggle('hidden', allKeys.length <= 1);
