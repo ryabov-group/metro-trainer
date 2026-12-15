@@ -463,14 +463,6 @@
             <span id="procedureMatchCount" class="text-[11px] font-mono tabular text-neutral-500 dark:text-neutral-400"></span>
           </div>
 
-          <!-- Фильтр по системам состава -->
-          <div class="flex flex-wrap gap-1.5 mb-3" id="procedureSystemFilters">
-            <button onclick="setProcedureFilter('all')" data-filter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Все</button>
-            <button onclick="setProcedureFilter('Электрика')" data-filter="Электрика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Электрика</button>
-            <button onclick="setProcedureFilter('Пневматика')" data-filter="Пневматика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Пневматика</button>
-            <button onclick="setProcedureFilter('Механика')" data-filter="Механика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Механика</button>
-          </div>
-
           <!-- Быстрый поиск по регламентам -->
           <div class="relative mb-3.5">
             <svg class="w-4 h-4 text-neutral-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -795,7 +787,6 @@
     let pteSessionMistakes = [];
 
     let scenarioSystemFilter = 'all';
-    let procedureSystemFilter = 'all';
     let scenarioSearchQuery = '';
     let procedureSearchQuery = '';
     let currentScenarioId = '';
@@ -1516,11 +1507,7 @@
 
     function getFilteredProcedureKeys() {
       return Object.keys(db.procedures || {})
-        .filter(id => {
-          const steps = db.procedures[id];
-          if (procedureSystemFilter !== 'all' && detectSystemForSteps(steps) !== procedureSystemFilter) return false;
-          return matchesSearchQuery(id, steps, procedureSearchQuery);
-        })
+        .filter(id => matchesSearchQuery(id, db.procedures[id], procedureSearchQuery))
         .sort(compareIdsNatural);
     }
 
@@ -1545,12 +1532,6 @@
       inp.value = '';
       onScenarioSearchInput('');
       inp.focus();
-    }
-
-    function setProcedureFilter(sys) {
-      procedureSystemFilter = sys;
-      updateFilterButtons('procedureSystemFilters', sys, 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30');
-      refreshProcedureSelector();
     }
 
     function onProcedureSearchInput(val) {
@@ -1619,7 +1600,6 @@
     }
 
     function refreshProcedureSelector() {
-      updateFilterButtons('procedureSystemFilters', procedureSystemFilter, 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30');
       const listEl = document.getElementById('procedureCardsList');
       if (!listEl) return;
       listEl.innerHTML = '';
@@ -1629,7 +1609,7 @@
 
       const countEl = document.getElementById('procedureMatchCount');
       if (countEl) {
-        countEl.textContent = (procedureSearchQuery.trim() || procedureSystemFilter !== 'all')
+        countEl.textContent = procedureSearchQuery.trim()
           ? `Найдено: ${keys.length} из ${totalAll}`
           : `Всего: ${totalAll}`;
       }
@@ -1639,22 +1619,16 @@
         empty.className = 'p-6 text-center text-xs text-neutral-500 dark:text-neutral-400 surface-inset border rounded-xl';
         empty.textContent = totalAll === 0
           ? 'Регламенты не загружены. Обновите базу на вкладке «База».'
-          : (procedureSearchQuery.trim() ? 'По вашему запросу ничего не найдено.' : 'Нет регламентов в этом разделе.');
+          : 'По вашему запросу ничего не найдено.';
         listEl.appendChild(empty);
         return;
       }
-
-      const sysBadgeStyles = {
-        'Электрика': 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/25',
-        'Пневматика': 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/25',
-        'Механика': 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/25',
-      };
 
       keys.forEach(id => {
         const steps = db.procedures[id] || [];
         if (steps.length === 0) return;
         const isDone = completedProcedures.has(String(id));
-        const sys = detectSystemForSteps(steps);
+        const tag = (steps[0].tag || '').trim();
         const title = steps[0].title || `Регламент ${id}`;
 
         const btn = document.createElement('button');
@@ -1681,7 +1655,7 @@
         const meta = document.createElement('div');
         meta.className = 'flex items-center gap-2 flex-wrap';
         meta.innerHTML = `
-          <span class="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded border ${sysBadgeStyles[sys] || sysBadgeStyles['Электрика']}">${escapeHtml(sys)}</span>
+          ${tag ? `<span class="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded border bg-green-500/12 text-green-700 dark:text-green-400 border-green-500/25">${escapeHtml(tag)}</span>` : ''}
           <span class="text-[11px] font-mono text-neutral-500 dark:text-neutral-400">Шагов: ${steps.length}</span>
         `;
         body.appendChild(meta);
@@ -2262,7 +2236,7 @@
       }
 
       const firstStep = sortedSteps[0];
-      document.getElementById('procedureTag').textContent = (firstStep.system || detectSystemForSteps(sortedSteps) || firstStep.tag || 'ИНСТРУКЦИЯ').toUpperCase();
+      document.getElementById('procedureTag').textContent = (firstStep.tag || 'ИНСТРУКЦИЯ').toUpperCase();
       document.getElementById('procedureTitle').textContent = firstStep.title;
 
       const instrBtn = document.getElementById('procedureReadInstructionBtn');
