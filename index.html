@@ -2572,7 +2572,13 @@
     }
 
     function showPteSectionSelector() {
+      const eqTab = document.getElementById('tab-equipment');
+      const isInEqTab = eqTab && !eqTab.classList.contains('hidden') && pteSection === 'equipment';
       if (pteSection === 'equipment') pteSection = 'pte';
+      if (isInEqTab) {
+        showEqTabSelector();
+        return;
+      }
       document.getElementById('pteSectionSelectView').classList.remove('hidden');
       document.getElementById('pteTestRunnerView').classList.add('hidden');
       updateSectionMistakeBadges();
@@ -4874,17 +4880,29 @@
     setTimeout(hideSplashScreen, 1500);
 
   
+    function getFilteredEquipmentQuestions(filterKey) {
+      const allEq = getEquipmentTestsList();
+      if (!filterKey || filterKey === 'all') return [...allEq];
+      if (filterKey === 'Электрика') {
+        return allEq.filter(q => {
+          const cat = (q.category || '').toLowerCase();
+          return cat.includes('электр') || cat.includes('пневм');
+        });
+      }
+      return allEq.filter(q => (q.category || '').toLowerCase().includes(filterKey.toLowerCase()));
+    }
+
     function updateEqTabCounts() {
-      const tests = Array.isArray(db.equipmentTests) ? db.equipmentTests : [];
+      const tests = getEquipmentTestsList();
       const ref = Array.isArray(db.equipment) ? db.equipment : [];
-      const elecCount = tests.filter(q => q.category === 'Электрика' || q.category === 'Пневматика').length;
-      const mechCount = tests.filter(q => q.category === 'Механика').length;
+      const elecPneuCount = getFilteredEquipmentQuestions('Электрика').length;
+      const mechCount = getFilteredEquipmentQuestions('Механика').length;
       const elAll = document.getElementById('eqTabAllCount');
       const elElec = document.getElementById('eqTabElecCount');
       const elMech = document.getElementById('eqTabMechCount');
       const elRef = document.getElementById('eqTabRefCount');
       if (elAll) elAll.textContent = tests.length;
-      if (elElec) elElec.textContent = elecCount;
+      if (elElec) elElec.textContent = elecPneuCount;
       if (elMech) elMech.textContent = mechCount;
       if (elRef) elRef.textContent = ref.length;
     }
@@ -4894,6 +4912,10 @@
       const sel = document.getElementById('eqSectionSelectView');
       const refView = document.getElementById('eqReferenceView');
       const runner = document.getElementById('pteTestRunnerView');
+      const pteTab = document.getElementById('tab-pte');
+      if (runner && pteTab && runner.parentElement !== pteTab) {
+        pteTab.appendChild(runner);
+      }
       if (sel) sel.classList.remove('hidden');
       if (refView) refView.classList.add('hidden');
       if (runner) runner.classList.add('hidden');
@@ -4910,10 +4932,52 @@
         eqTab.appendChild(runner);
       }
       if (runner) runner.classList.remove('hidden');
+
       pteSection = 'equipment';
-      if (typeof setEquipmentTestFilter === 'function') {
-        setEquipmentTestFilter(filterCategory || 'all');
+      pteMode = 'equipment';
+      equipmentTestFilter = filterCategory || 'all';
+
+      const questions = getFilteredEquipmentQuestions(equipmentTestFilter);
+      pteList = questions;
+      pteIndex = 0;
+      pteSelected = null;
+      pteAnswered = false;
+      sessionCorrect = 0;
+      sessionWrong = 0;
+      sessionMistakes = [];
+
+      const hdr = document.getElementById('pteSectionHeaderBar');
+      const subBar = document.getElementById('pteSubmodeBar');
+      const eqFilters = document.getElementById('equipmentTestFilters');
+      const secBadge = document.getElementById('pteActiveSectionBadge');
+      const secTotal = document.getElementById('pteActiveSectionTotal');
+      const modeBadge = document.getElementById('pteModeBadge');
+
+      if (hdr) hdr.classList.remove('hidden');
+      if (subBar) subBar.classList.add('hidden');
+      if (eqFilters) eqFilters.classList.add('hidden');
+
+      const labelMap = {
+        'all': 'Оборудование 81-775',
+        'Электрика': 'Электрика и пневматика',
+        'Механика': 'Механика и ходовая'
+      };
+      const titleText = labelMap[equipmentTestFilter] || 'Оборудование 81-775';
+      if (secBadge) {
+        secBadge.textContent = titleText;
+        secBadge.className = 'text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25';
       }
+      if (secTotal) secTotal.textContent = `${questions.length} вопр.`;
+      if (modeBadge) {
+        modeBadge.textContent = titleText;
+        modeBadge.className = 'text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25 truncate';
+      }
+
+      document.getElementById('pteResultCard').classList.add('hidden');
+      document.getElementById('pteEmptyMistakes').classList.add('hidden');
+      document.getElementById('pteQuestionCard').classList.remove('hidden');
+      renderPteQuestion();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openEqReferenceList() {
