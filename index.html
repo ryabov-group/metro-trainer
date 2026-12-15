@@ -107,6 +107,14 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .safe-top {
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .safe-top-offset {
+      top: calc(1rem + env(safe-area-inset-top));
+    }
+
     .safe-bottom {
       padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
     }
@@ -144,10 +152,10 @@
 <body class="min-h-screen flex flex-col antialiased selection:bg-amber-500/30 selection:text-amber-700 dark:selection:text-amber-200">
 
   <!-- УВЕДОМЛЕНИЕ (TOAST) -->
-  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl backdrop-blur-md transition-all text-center"></div>
+  <div id="toast" class="fixed safe-top-offset left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw] px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl backdrop-blur-md transition-all text-center"></div>
 
   <!-- ВЕРХНЯЯ ШАПКА -->
-  <header class="sticky top-0 z-30 surface-bar backdrop-blur-xl border-b">
+  <header class="sticky top-0 z-30 surface-bar backdrop-blur-xl border-b safe-top">
     <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 shrink-0 rounded-xl bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center font-extrabold text-white text-sm shadow-md shadow-red-900/30">
@@ -651,7 +659,7 @@
     <button
       type="button"
       onclick="closeQuestionLightbox()"
-      class="fixed top-4 right-4 z-10 w-9 h-9 rounded-xl bg-neutral-900/90 border border-neutral-700 text-neutral-100 flex items-center justify-center text-sm font-bold pressable"
+      class="fixed safe-top-offset right-4 z-10 w-9 h-9 rounded-xl bg-neutral-900/90 border border-neutral-700 text-neutral-100 flex items-center justify-center text-sm font-bold pressable"
       aria-label="Закрыть изображение"
     >✕</button>
     <img
@@ -833,7 +841,6 @@
       localStorage.setItem('metro_theme', theme);
       const meta = document.getElementById('themeColorMeta');
       if (meta) meta.setAttribute('content', isDark ? '#000000' : '#FFFFFF');
-      showToast(isDark ? 'OLED тёмная тема' : 'Светлая тема', 'info');
     }
 
     // ==================== ИНИЦИАЛИЗАЦИЯ ====================
