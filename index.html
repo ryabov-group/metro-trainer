@@ -452,7 +452,7 @@
       </div>
     </section>
 
-    <!-- ==================== ВКЛАДКА 3: ПРИЁМКА / ЛИНИЯ ==================== -->
+    <!-- ==================== ВКЛАДКА 3: ПРИЁМКА / ЛИНИЯ (ИНСТРУКЦИЯ) ==================== -->
     <section id="tab-procedures" class="tab-content hidden space-y-3.5">
       <div class="surface-card border rounded-2xl overflow-hidden">
         <div class="h-1 bg-neutral-200 dark:bg-neutral-900 w-full">
@@ -493,61 +493,44 @@
           <!-- Выбор регламента -->
           <div class="mb-4">
             <div class="flex items-center justify-between gap-2 mb-1.5">
-              <label class="block text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">Регламент / процедура</label>
+              <label class="block text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">Регламент / инструкция</label>
               <span id="procedureMatchCount" class="text-[11px] font-mono tabular text-neutral-500 dark:text-neutral-400"></span>
             </div>
             <select id="procedureSelector" onchange="loadProcedure(this.value)" class="w-full surface-inset text-neutral-900 dark:text-neutral-100 border rounded-xl py-2.5 pl-3 pr-9 text-xs sm:text-sm font-medium focus:outline-none focus:border-green-500 transition-colors"></select>
           </div>
 
-          <!-- Статус шага -->
+          <!-- Статус инструкции -->
           <div class="flex items-center justify-between gap-2 mb-3">
-            <span id="procedureTag" class="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-green-500/15 text-green-700 dark:text-green-400 border border-green-500/25">РЕГЛАМЕНТ</span>
+            <span id="procedureTag" class="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-green-500/15 text-green-700 dark:text-green-400 border border-green-500/25">ИНСТРУКЦИЯ</span>
             <div class="flex items-center gap-2">
-              <button id="procedureStepBackBtn" onclick="stepBackProcedure()" class="hidden text-[11px] text-neutral-600 dark:text-neutral-300 px-2 py-0.5 rounded-md surface-elevated border pressable">← Шаг назад</button>
-              <span id="procedureStepCounter" class="text-xs font-mono tabular text-green-600 dark:text-green-400">Шаг 0 / 0</span>
+              <button id="procedureResetChecksBtn" onclick="resetProcedureChecks()" class="hidden text-[11px] text-neutral-600 dark:text-neutral-300 px-2 py-0.5 rounded-md surface-elevated border pressable">Сбросить отметки</button>
+              <span id="procedureStepCounter" class="text-xs font-mono tabular text-green-600 dark:text-green-400">Шагов: 0</span>
             </div>
           </div>
 
           <!-- Заголовок -->
           <div class="mb-4">
             <h2 id="procedureTitle" class="text-[15px] sm:text-base font-bold text-neutral-900 dark:text-neutral-100 leading-snug">Загрузите базу на вкладке «База»</h2>
-            <p id="procedurePrompt" class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Выберите верное следующее действие:</p>
+            <p id="procedurePrompt" class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">Нажимайте на пункты, чтобы отмечать выполненные действия:</p>
           </div>
 
-          <!-- Лента выполненных шагов -->
-          <div id="procedureCompletedSteps" class="hidden mb-4 space-y-1.5"></div>
-
-          <!-- Варианты шага -->
-          <div id="procedureAnswers" class="space-y-2.5"></div>
-
-          <!-- Комментарий -->
-          <div id="procedureExplanationBox" class="hidden mt-4 p-3.5 rounded-xl border text-xs leading-relaxed animate-fade-up">
-            <p id="procedureExplanationText"></p>
-          </div>
+          <!-- Полный пошаговый список инструкции (чек-лист) -->
+          <div id="procedureStepsList" class="space-y-2.5"></div>
 
           <!-- Связанное оборудование состава -->
-          <div id="procedureEquipmentBox" class="hidden mt-3.5 pt-3 border-t border-[var(--border-main)]">
-            <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">Оборудование на этом шаге (нажмите для справки):</div>
+          <div id="procedureEquipmentBox" class="hidden mt-4 pt-3.5 border-t border-[var(--border-main)]">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">Оборудование в этом регламенте (нажмите для справки):</div>
             <div id="procedureEquipmentChips" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <!-- Явная карточка завершения регламента -->
-          <div id="procedureFinishBox" class="hidden mt-4 p-4 rounded-xl bg-green-500/10 border border-green-500/30 animate-fade-up">
-            <div class="flex items-start gap-3 mb-3.5">
-              <div class="w-9 h-9 shrink-0 rounded-xl bg-green-500/20 text-green-600 dark:text-green-400 flex items-center justify-center font-bold text-base">✓</div>
-              <div>
-                <div class="text-sm font-bold text-green-700 dark:text-green-300">Регламент пройден полностью</div>
-                <div id="procedureFinishMeta" class="text-xs text-neutral-600 dark:text-neutral-300 mt-0.5"></div>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="loadProcedure(currentProcedureId)" class="px-3.5 py-2.5 rounded-xl surface-elevated border text-neutral-800 dark:text-neutral-200 text-xs font-semibold pressable">
-                Повторить
-              </button>
-              <button id="procedureNextItemBtn" onclick="loadNextProcedure()" class="flex-1 py-2.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-400 text-white dark:text-neutral-950 text-xs font-bold pressable">
-                Следующий регламент →
-              </button>
-            </div>
+          <!-- Навигация по регламентам -->
+          <div id="procedureNavRow" class="hidden flex items-center gap-2 mt-4 pt-3.5 border-t border-[var(--border-main)]">
+            <button onclick="loadPrevProcedure()" class="px-3.5 py-2.5 rounded-xl surface-elevated border text-neutral-800 dark:text-neutral-200 text-xs font-semibold pressable">
+              ← Назад
+            </button>
+            <button onclick="loadNextProcedure()" class="flex-1 py-2.5 px-4 rounded-xl bg-green-600 hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-400 text-white dark:text-neutral-950 text-xs font-bold pressable">
+              Следующий регламент →
+            </button>
           </div>
         </div>
       </div>
@@ -760,10 +743,7 @@
     let scenarioErrorsInRun = 0;
 
     let currentProcedureId = '';
-    let currentProcedureStep = 1;
-    let isProcedureComplete = false;
-    let isProcedureTransitioning = false;
-    let procedureErrorsInRun = 0;
+    let checkedProcedureSteps = new Set();
 
     let toastTimer = null;
 
@@ -1978,27 +1958,45 @@
       }
     }
 
-    // ==================== РЕГЛАМЕНТЫ (ПРИЁМКА / ЛИНИЯ) ====================
+    // ==================== РЕГЛАМЕНТЫ (ПРИЁМКА / ЛИНИЯ — ИНСТРУКЦИЯ) ====================
     function loadProcedure(id) {
       if (!id || !db.procedures[id]) return;
       currentProcedureId = id;
-      currentProcedureStep = 1;
-      isProcedureComplete = false;
-      isProcedureTransitioning = false;
-      procedureErrorsInRun = 0;
+      checkedProcedureSteps = new Set();
       document.getElementById('procedureSelector').value = id;
-      document.getElementById('procedureExplanationBox').classList.add('hidden');
-      document.getElementById('procedureFinishBox').classList.add('hidden');
       renderProcedure();
     }
 
-    function stepBackProcedure() {
-      if (currentProcedureStep <= 1 || isProcedureTransitioning) return;
-      currentProcedureStep--;
-      isProcedureComplete = false;
-      document.getElementById('procedureExplanationBox').classList.add('hidden');
-      document.getElementById('procedureFinishBox').classList.add('hidden');
+    function toggleProcedureStepCheck(stepIndex) {
+      if (checkedProcedureSteps.has(stepIndex)) {
+        checkedProcedureSteps.delete(stepIndex);
+      } else {
+        checkedProcedureSteps.add(stepIndex);
+      }
+
+      const steps = db.procedures[currentProcedureId] || [];
+      if (steps.length > 0 && checkedProcedureSteps.size === steps.length && !completedProcedures.has(String(currentProcedureId))) {
+        completedProcedures.add(String(currentProcedureId));
+        db.stats.proceduresDone = completedProcedures.size;
+        saveLocalData();
+        refreshProcedureSelector();
+      }
       renderProcedure();
+    }
+
+    function resetProcedureChecks() {
+      checkedProcedureSteps.clear();
+      renderProcedure();
+    }
+
+    function loadPrevProcedure() {
+      const keys = getFilteredProcedureKeys();
+      const list = keys.length > 0 ? keys : Object.keys(db.procedures || {}).sort(compareIdsNatural);
+      if (list.length === 0) return;
+      const idx = list.indexOf(currentProcedureId);
+      const prevId = list[(idx - 1 + list.length) % list.length];
+      loadProcedure(prevId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function loadNextProcedure() {
@@ -2008,6 +2006,7 @@
       const idx = list.indexOf(currentProcedureId);
       const nextId = list[(idx + 1) % list.length];
       loadProcedure(nextId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function renderProcedure() {
@@ -2016,138 +2015,74 @@
 
       const sortedSteps = [...steps].sort((a, b) => a.step - b.step);
       const totalSteps = sortedSteps.length;
+      const checkedCount = checkedProcedureSteps.size;
 
-      document.getElementById('procedureStepCounter').textContent = isProcedureComplete
-        ? `Готово (${totalSteps}/${totalSteps})`
-        : `Шаг ${currentProcedureStep} / ${totalSteps}`;
-      document.getElementById('procedureProgress').style.width = isProcedureComplete
-        ? '100%'
-        : `${((currentProcedureStep - 1) / totalSteps) * 100}%`;
+      document.getElementById('procedureStepCounter').textContent = checkedCount > 0
+        ? `Выполнено: ${checkedCount} / ${totalSteps}`
+        : `Шагов: ${totalSteps}`;
+      document.getElementById('procedureProgress').style.width = totalSteps > 0
+        ? `${(checkedCount / totalSteps) * 100}%`
+        : '0%';
 
-      const stepBackBtn = document.getElementById('procedureStepBackBtn');
-      stepBackBtn.classList.toggle('hidden', currentProcedureStep <= 1 || isProcedureComplete);
+      document.getElementById('procedureResetChecksBtn').classList.toggle('hidden', checkedCount === 0);
 
-      const curStepObj = sortedSteps[Math.min(currentProcedureStep - 1, totalSteps - 1)];
-      document.getElementById('procedureTag').textContent = (curStepObj.system || detectSystemForSteps(sortedSteps) || curStepObj.tag || 'РЕГЛАМЕНТ').toUpperCase();
-      renderEquipmentChips('procedureEquipmentBox', 'procedureEquipmentChips', curStepObj);
-      document.getElementById('procedureTitle').textContent = curStepObj.title;
-      document.getElementById('procedurePrompt').textContent = isProcedureComplete
-        ? 'Полный порядок действий выполнен:'
-        : (currentProcedureStep === 1 ? 'Выберите первое действие по регламенту:' : `Выберите действие для шага ${currentProcedureStep}:`);
+      const firstStep = sortedSteps[0];
+      document.getElementById('procedureTag').textContent = (firstStep.system || detectSystemForSteps(sortedSteps) || firstStep.tag || 'ИНСТРУКЦИЯ').toUpperCase();
+      document.getElementById('procedureTitle').textContent = firstStep.title;
 
-      const doneBox = document.getElementById('procedureCompletedSteps');
-      const doneCount = isProcedureComplete ? totalSteps : currentProcedureStep - 1;
-      if (doneCount > 0) {
-        doneBox.classList.remove('hidden');
-        doneBox.innerHTML = sortedSteps.slice(0, doneCount).map((s, i) => `
-          <div class="flex items-start gap-2.5 text-xs text-green-800 dark:text-green-300/90 bg-green-500/10 border border-green-500/25 rounded-xl px-3 py-2">
-            <span class="font-mono font-bold text-green-600 dark:text-green-400 shrink-0">${i + 1}.</span>
-            <span>${escapeHtml(s.action)}</span>
-          </div>
-        `).join('');
-      } else {
-        doneBox.classList.add('hidden');
-        doneBox.innerHTML = '';
-      }
+      // Собираем всё оборудование, упоминаемое в шагах этого регламента
+      const combinedStep = {
+        title: firstStep.title || '',
+        action: sortedSteps.map(s => s.action || '').join(' '),
+        explanation: sortedSteps.map(s => s.explanation || '').join(' '),
+        equipment: sortedSteps.map(s => s.equipment || '').filter(Boolean).join(', ')
+      };
+      renderEquipmentChips('procedureEquipmentBox', 'procedureEquipmentChips', combinedStep);
 
-      const answersBox = document.getElementById('procedureAnswers');
-      answersBox.innerHTML = '';
+      const listBox = document.getElementById('procedureStepsList');
+      listBox.innerHTML = '';
 
-      if (isProcedureComplete) {
-        document.getElementById('procedureExplanationBox').classList.add('hidden');
-        const finishBox = document.getElementById('procedureFinishBox');
-        finishBox.classList.remove('hidden');
-        document.getElementById('procedureFinishMeta').textContent = procedureErrorsInRun === 0
-          ? `Все ${totalSteps} шагов выполнены без ошибок.`
-          : `Пройдено шагов: ${totalSteps} · Ошибок в попытке: ${procedureErrorsInRun}`;
-        const keys = Object.keys(db.procedures || {});
-        document.getElementById('procedureNextItemBtn').classList.toggle('hidden', keys.length <= 1);
-        return;
-      }
-
-      const rightAns = curStepObj.action;
-      const completedActions = new Set(sortedSteps.slice(0, currentProcedureStep - 1).map(s => s.action));
-      const isValidDistractor = (act) => act && act !== rightAns && !completedActions.has(act);
-      let pool = [];
-      sortedSteps.slice(currentProcedureStep).forEach(s => { if (isValidDistractor(s.action)) pool.push(s.action); });
-      Object.keys(db.procedures).forEach(pid => {
-        if (pid !== currentProcedureId) {
-          db.procedures[pid].forEach(s => {
-            if (s.tag === curStepObj.tag && isValidDistractor(s.action)) pool.push(s.action);
-          });
-        }
-      });
-      if (pool.length < 3) {
-        Object.keys(db.procedures).forEach(pid => {
-          db.procedures[pid].forEach(s => {
-            if (isValidDistractor(s.action)) pool.push(s.action);
-          });
-        });
-      }
-
-      pool = [...new Set(pool)];
-      const distractors = pool.sort(() => 0.5 - Math.random()).slice(0, 3);
-      const finalOptions = [rightAns, ...distractors].sort(() => 0.5 - Math.random());
-
-      finalOptions.forEach((optText, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'w-full text-left p-3.5 rounded-xl border surface-inset hover:border-neutral-400 dark:hover:border-neutral-600 text-[13px] text-neutral-800 dark:text-neutral-200 flex items-start gap-3 pressable';
-        btn.onclick = () => checkProcedureAnswer(btn, optText, rightAns, curStepObj.explanation, totalSteps);
+      sortedSteps.forEach((s, idx) => {
+        const isChecked = checkedProcedureSteps.has(idx);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.onclick = () => toggleProcedureStepCheck(idx);
+        card.className = isChecked
+          ? 'w-full text-left p-3.5 rounded-xl border border-green-600/50 dark:border-green-500/50 bg-green-500/10 flex items-start gap-3 transition-all pressable'
+          : 'w-full text-left p-3.5 rounded-xl border surface-inset hover:border-neutral-400 dark:hover:border-neutral-600 flex items-start gap-3 transition-all pressable';
 
         const badge = document.createElement('span');
-        badge.className = 'w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0 surface-elevated text-neutral-600 dark:text-neutral-400 mt-0.5';
-        badge.textContent = idx + 1;
+        badge.className = isChecked
+          ? 'w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0 bg-green-600 dark:bg-green-500 text-white dark:text-black mt-0.5'
+          : 'w-6 h-6 rounded-lg flex items-center justify-center text-[11px] font-mono font-bold shrink-0 surface-elevated text-neutral-600 dark:text-neutral-400 mt-0.5';
+        badge.textContent = isChecked ? '✓' : String(idx + 1);
 
-        const textSpan = document.createElement('span');
-        textSpan.textContent = optText;
+        const body = document.createElement('div');
+        body.className = 'min-w-0 flex-1 space-y-1';
 
-        btn.appendChild(badge);
-        btn.appendChild(textSpan);
-        answersBox.appendChild(btn);
-      });
-    }
+        const actionEl = document.createElement('div');
+        actionEl.className = isChecked
+          ? 'text-[13px] leading-snug font-medium text-green-800 dark:text-green-200 line-through decoration-green-600/50'
+          : 'text-[13px] leading-snug font-medium text-neutral-900 dark:text-neutral-100';
+        actionEl.textContent = s.action || '';
+        body.appendChild(actionEl);
 
-    function checkProcedureAnswer(btnEl, selected, correct, explanation, totalSteps) {
-      if (isProcedureComplete || isProcedureTransitioning) return;
-      db.stats.totalAttempts++;
-
-      const expBox = document.getElementById('procedureExplanationBox');
-      const expText = document.getElementById('procedureExplanationText');
-
-      if (selected === correct) {
-        isProcedureTransitioning = true;
-        db.stats.correctAttempts++;
-        btnEl.className = 'w-full text-left p-3.5 rounded-xl border border-green-600/60 dark:border-green-500/70 bg-green-500/15 text-[13px] text-green-800 dark:text-green-200 font-medium flex items-start gap-3';
-
-        expText.textContent = explanation || 'Верно! Шаг выполнен.';
-        expBox.className = 'mt-4 p-3.5 rounded-xl border border-green-500/30 bg-green-500/10 text-xs leading-relaxed text-green-800 dark:text-green-300 animate-fade-up';
-        expBox.classList.remove('hidden');
-
-        if (currentProcedureStep < totalSteps) {
-          saveLocalData();
-          setTimeout(() => {
-            currentProcedureStep++;
-            isProcedureTransitioning = false;
-            expBox.classList.add('hidden');
-            renderProcedure();
-          }, 750);
-        } else {
-          isProcedureComplete = true;
-          isProcedureTransitioning = false;
-          db.stats.proceduresDone++;
-          completedProcedures.add(String(currentProcedureId));
-          saveLocalData();
-          refreshProcedureSelector();
-          renderProcedure();
+        if (s.explanation) {
+          const expEl = document.createElement('div');
+          expEl.className = isChecked
+            ? 'text-[11.5px] leading-relaxed text-green-700/80 dark:text-green-300/75'
+            : 'text-[11.5px] leading-relaxed text-neutral-500 dark:text-neutral-400';
+          expEl.textContent = s.explanation;
+          body.appendChild(expEl);
         }
-      } else {
-        procedureErrorsInRun++;
-        btnEl.className = 'w-full text-left p-3.5 rounded-xl border border-red-600/60 dark:border-red-500/70 bg-red-500/12 text-[13px] text-red-800 dark:text-red-200 flex items-start gap-3';
-        expText.textContent = 'Ошибка в последовательности регламента. Выберите верное действие.';
-        expBox.className = 'mt-4 p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 text-xs leading-relaxed text-red-800 dark:text-red-300 animate-fade-up';
-        expBox.classList.remove('hidden');
-        saveLocalData();
-      }
+
+        card.appendChild(badge);
+        card.appendChild(body);
+        listBox.appendChild(card);
+      });
+
+      const allKeys = getFilteredProcedureKeys();
+      document.getElementById('procedureNavRow').classList.toggle('hidden', allKeys.length <= 1);
     }
 
     // ==================== СИНХРОНИЗАЦИЯ С GOOGLE ТАБЛИЦЕЙ ====================
