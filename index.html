@@ -533,13 +533,30 @@
             >✕</button>
           </div>
 
-          <!-- Выбор сценария -->
+          <!-- Выбор сценария (кастомный селектор в стиле приложения) -->
           <div class="mb-4">
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <label class="block text-[11px] font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">Аварийная ситуация</label>
               <span id="scenarioMatchCount" class="text-[11px] font-mono tabular text-neutral-500 dark:text-neutral-400"></span>
             </div>
-            <select id="scenarioSelector" onchange="loadScenario(this.value)" class="w-full surface-inset text-neutral-900 dark:text-neutral-100 border rounded-xl py-2.5 pl-3 pr-9 text-xs sm:text-sm font-medium focus:outline-none focus:border-orange-500 transition-colors"></select>
+            <button
+              type="button"
+              id="scenarioSelectorBtn"
+              onclick="openScenarioPickerModal()"
+              class="w-full text-left surface-inset hover:border-orange-500/50 border rounded-xl p-3 flex items-center justify-between gap-2.5 transition-all pressable"
+            >
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                <span id="scenarioSelectorNumBadge" class="min-w-[2rem] h-6 px-1.5 rounded-lg surface-elevated text-neutral-700 dark:text-neutral-300 font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">—</span>
+                <div class="min-w-0 flex-1">
+                  <div id="scenarioSelectorTitle" class="text-xs sm:text-[13px] font-semibold text-neutral-900 dark:text-neutral-100 leading-snug line-clamp-2">Выберите аварийную ситуацию</div>
+                  <div id="scenarioSelectorMeta" class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">Нажмите, чтобы открыть список</div>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg surface-elevated border text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 shrink-0">
+                <span>Список</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </span>
+            </button>
           </div>
 
           <!-- Статус шага -->
@@ -897,6 +914,82 @@
     </div>
   </div>
 
+  <!-- МОДАЛЬНОЕ ОКНО ВЫБОРА АВАРИЙНОЙ СИТУАЦИИ -->
+  <div id="scenarioPickerModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm safe-modal-backdrop sm:p-4" onclick="if(event.target===this) closeScenarioPickerModal()">
+    <div class="w-full max-w-xl surface-card border border-b-0 sm:border-b rounded-t-2xl sm:rounded-2xl shadow-2xl animate-fade-up flex flex-col safe-modal-sheet overflow-hidden">
+      <!-- Шапка окна выбора авариек -->
+      <div class="p-4 sm:p-5 border-b border-[var(--border-main)] shrink-0 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="inline-block text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-orange-500/15 text-orange-700 dark:text-orange-400 border border-orange-500/25">Аварийные ситуации</span>
+              <span id="scenarioPickerCount" class="text-[11px] font-mono tabular text-neutral-500 dark:text-neutral-400"></span>
+            </div>
+            <h3 class="text-sm sm:text-base font-bold text-neutral-900 dark:text-neutral-100 leading-snug mt-1">Выберите ситуацию из списка</h3>
+          </div>
+          <button type="button" onclick="closeScenarioPickerModal()" class="w-8 h-8 rounded-lg surface-elevated border flex items-center justify-center text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 pressable shrink-0" aria-label="Закрыть">✕</button>
+        </div>
+
+        <!-- Фильтр по системам внутри модального окна -->
+        <div class="flex flex-wrap gap-1.5" id="scenarioPickerSystemFilters">
+          <button type="button" onclick="setScenarioFilter('all')" data-filter="all" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Все</button>
+          <button type="button" onclick="setScenarioFilter('Электрика')" data-filter="Электрика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Электрика</button>
+          <button type="button" onclick="setScenarioFilter('Пневматика')" data-filter="Пневматика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Пневматика</button>
+          <button type="button" onclick="setScenarioFilter('Механика')" data-filter="Механика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Механика</button>
+        </div>
+
+        <!-- Поиск внутри модального окна -->
+        <div class="relative">
+          <svg class="w-3.5 h-3.5 text-neutral-400 dark:text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input
+            type="text"
+            id="scenarioPickerSearchInput"
+            oninput="onScenarioSearchInput(this.value)"
+            placeholder="Поиск по номеру пункта или названию (напр. 22.5, ТМ, двери)..."
+            autocomplete="off"
+            class="w-full surface-inset text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 border rounded-xl py-2 pl-8 pr-8 text-xs focus:outline-none focus:border-orange-500 transition-colors"
+          />
+          <button
+            type="button"
+            id="scenarioPickerSearchClear"
+            onclick="clearScenarioSearch()"
+            class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-md text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 flex items-center justify-center text-xs pressable"
+            aria-label="Очистить поиск"
+          >✕</button>
+        </div>
+      </div>
+
+      <!-- Прокручиваемый список карточек авариек -->
+      <div id="scenarioPickerList" class="p-3.5 sm:p-4 overflow-y-auto space-y-2 flex-1 safe-bottom-sheet"></div>
+    </div>
+  </div>
+
+  <!-- КАСТОМНОЕ ОКНО ПОДТВЕРЖДЕНИЯ В СТИЛЕ ПРИЛОЖЕНИЯ -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm safe-modal-backdrop sm:p-4" onclick="if(event.target===this) closeConfirmDialog()">
+    <div class="w-full max-w-md surface-card border border-b-0 sm:border-b rounded-t-2xl sm:rounded-2xl px-5 pt-5 shadow-2xl animate-fade-up safe-bottom-sheet">
+      <div class="flex items-start gap-3.5 mb-4">
+        <div id="confirmModalIcon" class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-lg shrink-0 mt-0.5">
+          ↻
+        </div>
+        <div class="min-w-0 flex-1">
+          <h3 id="confirmModalTitle" class="text-[15px] font-bold text-neutral-900 dark:text-neutral-100 leading-snug">Подтверждение</h3>
+          <p id="confirmModalMessage" class="text-xs text-neutral-600 dark:text-neutral-300 mt-1.5 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 pt-2">
+        <button type="button" id="confirmModalCancelBtn" onclick="closeConfirmDialog()" class="flex-1 py-2.5 px-4 rounded-xl surface-elevated border text-neutral-700 dark:text-neutral-200 text-xs font-semibold pressable">
+          Отмена
+        </button>
+        <button type="button" id="confirmModalOkBtn" onclick="acceptConfirmDialog()" class="flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 dark:hover:bg-amber-400 text-neutral-950 text-xs font-bold pressable">
+          Подтвердить
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- НИЖНЯЯ НАВИГАЦИЯ -->
   <nav class="fixed bottom-0 left-0 right-0 z-40 surface-bar backdrop-blur-xl border-t safe-nav">
     <div class="max-w-xl mx-auto grid grid-cols-5 px-1 pt-2">
@@ -1026,6 +1119,55 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
     }
+
+    // ==================== КАСТОМНОЕ ОКНО ПОДТВЕРЖДЕНИЯ ====================
+    let pendingConfirmCallback = null;
+
+    function showConfirmDialog({ title, message, confirmText = 'Подтвердить', cancelText = 'Отмена', variant = 'warning', onConfirm }) {
+      const modal = document.getElementById('confirmModal');
+      const iconEl = document.getElementById('confirmModalIcon');
+      const titleEl = document.getElementById('confirmModalTitle');
+      const msgEl = document.getElementById('confirmModalMessage');
+      const cancelBtn = document.getElementById('confirmModalCancelBtn');
+      const okBtn = document.getElementById('confirmModalOkBtn');
+
+      titleEl.textContent = title || 'Подтвердите действие';
+      msgEl.textContent = message || '';
+      cancelBtn.textContent = cancelText;
+      okBtn.textContent = confirmText;
+
+      if (variant === 'danger') {
+        iconEl.textContent = '!';
+        iconEl.className = 'w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 text-red-600 dark:text-red-400 flex items-center justify-center font-mono font-extrabold text-base shrink-0 mt-0.5';
+        okBtn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold pressable';
+      } else {
+        iconEl.textContent = '↻';
+        iconEl.className = 'w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-lg shrink-0 mt-0.5';
+        okBtn.className = 'flex-1 py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 dark:hover:bg-amber-400 text-neutral-950 text-xs font-bold pressable';
+      }
+
+      pendingConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
+      modal.classList.remove('hidden');
+    }
+
+    function closeConfirmDialog() {
+      pendingConfirmCallback = null;
+      const modal = document.getElementById('confirmModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function acceptConfirmDialog() {
+      const cb = pendingConfirmCallback;
+      closeConfirmDialog();
+      if (cb) cb();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeConfirmDialog();
+        closeScenarioPickerModal();
+      }
+    });
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
@@ -1473,10 +1615,17 @@
     function confirmRestartSection() {
       if (pteMode !== 'training' && pteMode !== 'equipment') return;
       if (pteIndex === 0 && !pteAnswered) return;
-      if (confirm('Начать этот раздел заново с 1-го вопроса?')) {
-        restartCurrentPteMode();
-        showToast('Раздел начат с 1-го вопроса', 'info');
-      }
+      showConfirmDialog({
+        title: 'Начать раздел заново?',
+        message: 'Сохранённая позиция в этом разделе будет сброшена, и прохождение начнётся с 1-го вопроса.',
+        confirmText: 'Начать сначала',
+        cancelText: 'Отмена',
+        variant: 'warning',
+        onConfirm: () => {
+          restartCurrentPteMode();
+          showToast('Раздел начат с 1-го вопроса', 'info');
+        }
+      });
     }
 
     function renderPte() {
@@ -1979,25 +2128,40 @@
 
     function setScenarioFilter(sys) {
       scenarioSystemFilter = sys;
-      updateFilterButtons('scenarioSystemFilters', sys, 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30');
       refreshScenarioSelector();
-      const scSel = document.getElementById('scenarioSelector');
-      if (scSel.value && scSel.value !== currentScenarioId) loadScenario(scSel.value);
+      const keys = getFilteredScenarioKeys();
+      if (keys.length > 0 && !keys.includes(currentScenarioId)) {
+        loadScenario(keys[0]);
+      }
     }
 
     function onScenarioSearchInput(val) {
       scenarioSearchQuery = val || '';
-      document.getElementById('scenarioSearchClear').classList.toggle('hidden', !scenarioSearchQuery.trim());
+      const hasQuery = Boolean(scenarioSearchQuery.trim());
+      const mainInp = document.getElementById('scenarioSearchInput');
+      const modalInp = document.getElementById('scenarioPickerSearchInput');
+      if (mainInp && mainInp.value !== scenarioSearchQuery) mainInp.value = scenarioSearchQuery;
+      if (modalInp && modalInp.value !== scenarioSearchQuery) modalInp.value = scenarioSearchQuery;
+
+      const mainClear = document.getElementById('scenarioSearchClear');
+      const modalClear = document.getElementById('scenarioPickerSearchClear');
+      if (mainClear) mainClear.classList.toggle('hidden', !hasQuery);
+      if (modalClear) modalClear.classList.toggle('hidden', !hasQuery);
+
       refreshScenarioSelector();
-      const scSel = document.getElementById('scenarioSelector');
-      if (scSel.value && scSel.value !== currentScenarioId) loadScenario(scSel.value);
+      const keys = getFilteredScenarioKeys();
+      if (keys.length > 0 && !keys.includes(currentScenarioId)) {
+        loadScenario(keys[0]);
+      }
     }
 
     function clearScenarioSearch() {
-      const inp = document.getElementById('scenarioSearchInput');
-      inp.value = '';
       onScenarioSearchInput('');
-      inp.focus();
+      const modal = document.getElementById('scenarioPickerModal');
+      const targetInp = (modal && !modal.classList.contains('hidden'))
+        ? document.getElementById('scenarioPickerSearchInput')
+        : document.getElementById('scenarioSearchInput');
+      if (targetInp) targetInp.focus();
     }
 
     function onProcedureSearchInput(val) {
@@ -2022,7 +2186,6 @@
         if (!currentScenarioId || !scKeys.includes(currentScenarioId)) {
           currentScenarioId = scKeys[0];
         }
-        document.getElementById('scenarioSelector').value = currentScenarioId;
         loadScenario(currentScenarioId);
       }
 
@@ -2030,39 +2193,164 @@
       showProcedureList();
     }
 
+    function updateScenarioSelectorButton(id) {
+      const numBadge = document.getElementById('scenarioSelectorNumBadge');
+      const titleEl = document.getElementById('scenarioSelectorTitle');
+      const metaEl = document.getElementById('scenarioSelectorMeta');
+      if (!numBadge || !titleEl || !metaEl) return;
+
+      const steps = db.scenarios && id ? db.scenarios[id] : null;
+      if (!steps || steps.length === 0) {
+        numBadge.textContent = '—';
+        numBadge.className = 'min-w-[2rem] h-6 px-1.5 rounded-lg surface-elevated text-neutral-500 dark:text-neutral-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5';
+        titleEl.textContent = scenarioSearchQuery.trim() ? 'Ничего не найдено' : 'Выберите аварийную ситуацию';
+        metaEl.textContent = 'Нажмите, чтобы открыть список';
+        return;
+      }
+
+      const isDone = completedScenarios.has(String(id));
+      const sys = detectSystemForSteps(steps);
+      const branching = isBranchingScenario(steps);
+
+      numBadge.textContent = isDone ? `✓ ${id}` : String(id);
+      numBadge.className = isDone
+        ? 'min-w-[2rem] h-6 px-1.5 rounded-lg bg-green-600 dark:bg-green-500 text-white dark:text-black font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5'
+        : 'min-w-[2rem] h-6 px-1.5 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-700 dark:text-orange-400 font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5';
+
+      titleEl.textContent = steps[0].title || `Ситуация ${id}`;
+      metaEl.textContent = `${sys} · ${branching ? 'С развилками' : `Шагов: ${steps.length}`}`;
+    }
+
     function refreshScenarioSelector() {
-      updateFilterButtons('scenarioSystemFilters', scenarioSystemFilter, 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30');
-      const scSel = document.getElementById('scenarioSelector');
-      const prevVal = currentScenarioId || scSel.value;
-      scSel.innerHTML = '';
+      const activePillCls = 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30';
+      updateFilterButtons('scenarioSystemFilters', scenarioSystemFilter, activePillCls);
+      updateFilterButtons('scenarioPickerSystemFilters', scenarioSystemFilter, activePillCls);
+
       const totalAll = Object.keys(db.scenarios || {}).length;
       const keys = getFilteredScenarioKeys();
+      const countText = (scenarioSearchQuery.trim() || scenarioSystemFilter !== 'all')
+        ? `Найдено: ${keys.length} из ${totalAll}`
+        : `Всего: ${totalAll}`;
 
       const countEl = document.getElementById('scenarioMatchCount');
-      if (countEl) {
-        countEl.textContent = (scenarioSearchQuery.trim() || scenarioSystemFilter !== 'all')
-          ? `Найдено: ${keys.length} из ${totalAll}`
-          : `Всего: ${totalAll}`;
+      if (countEl) countEl.textContent = countText;
+      const pickerCountEl = document.getElementById('scenarioPickerCount');
+      if (pickerCountEl) pickerCountEl.textContent = countText;
+
+      const activeId = (currentScenarioId && keys.includes(currentScenarioId))
+        ? currentScenarioId
+        : (keys[0] || '');
+      updateScenarioSelectorButton(activeId);
+
+      // Рендерим карточки в модальном списке выбора авариек
+      const listEl = document.getElementById('scenarioPickerList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      if (keys.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'p-6 text-center text-xs text-neutral-500 dark:text-neutral-400 surface-inset border rounded-xl';
+        empty.textContent = totalAll === 0
+          ? 'Аварийные ситуации не загружены. Обновите базу на вкладке «База».'
+          : 'По вашему запросу ничего не найдено.';
+        listEl.appendChild(empty);
+        return;
       }
 
       keys.forEach(id => {
-        const opt = document.createElement('option');
-        opt.value = id;
-        const doneMark = completedScenarios.has(String(id)) ? '✓ ' : '';
-        const sys = detectSystemForSteps(db.scenarios[id]);
-        opt.textContent = `${doneMark}${id}. [${sys}] ${db.scenarios[id][0].title}`;
-        scSel.appendChild(opt);
+        const steps = db.scenarios[id] || [];
+        if (steps.length === 0) return;
+        const isDone = completedScenarios.has(String(id));
+        const isCurrent = String(id) === String(currentScenarioId);
+        const sys = detectSystemForSteps(steps);
+        const branching = isBranchingScenario(steps);
+        const title = steps[0].title || `Ситуация ${id}`;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-scenario-id', String(id));
+        btn.onclick = () => selectScenarioFromPicker(id);
+
+        if (isCurrent) {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border border-orange-500/60 bg-orange-500/12 flex items-start gap-3 transition-all pressable';
+        } else if (isDone) {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border border-green-600/40 dark:border-green-500/40 bg-green-500/8 hover:border-green-500 flex items-start gap-3 transition-all pressable';
+        } else {
+          btn.className = 'w-full text-left p-3.5 rounded-xl border surface-inset hover:border-orange-500/50 flex items-start gap-3 transition-all pressable';
+        }
+
+        const numBadge = document.createElement('span');
+        if (isDone) {
+          numBadge.className = 'min-w-[2.1rem] h-7 px-1.5 rounded-lg bg-green-600 dark:bg-green-500 text-white dark:text-black font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5';
+          numBadge.textContent = `✓ ${id}`;
+        } else if (isCurrent) {
+          numBadge.className = 'min-w-[2.1rem] h-7 px-1.5 rounded-lg bg-orange-500 text-white dark:text-neutral-950 font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5';
+          numBadge.textContent = String(id);
+        } else {
+          numBadge.className = 'min-w-[2.1rem] h-7 px-1.5 rounded-lg surface-elevated text-neutral-700 dark:text-neutral-300 font-mono font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5';
+          numBadge.textContent = String(id);
+        }
+
+        const body = document.createElement('div');
+        body.className = 'min-w-0 flex-1 space-y-1.5';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'text-[13px] font-semibold leading-snug text-neutral-900 dark:text-neutral-100';
+        titleEl.textContent = title;
+        body.appendChild(titleEl);
+
+        const sysBadgeStyles = {
+          'Электрика': 'bg-amber-500/12 text-amber-700 dark:text-amber-400 border-amber-500/25',
+          'Пневматика': 'bg-sky-500/12 text-sky-700 dark:text-sky-400 border-sky-500/25',
+          'Механика': 'bg-orange-500/12 text-orange-700 dark:text-orange-400 border-orange-500/25',
+        };
+        const sysCls = sysBadgeStyles[sys] || 'surface-elevated text-neutral-600 dark:text-neutral-300';
+
+        const meta = document.createElement('div');
+        meta.className = 'flex items-center gap-2 flex-wrap';
+        meta.innerHTML = `
+          <span class="text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded border ${sysCls}">${escapeHtml(sys)}</span>
+          <span class="text-[11px] font-mono text-neutral-500 dark:text-neutral-400">${branching ? 'С развилками' : `Шагов: ${steps.length}`}</span>
+          ${isCurrent ? '<span class="text-[10px] font-bold uppercase tracking-wide text-orange-600 dark:text-orange-400">· Текущая</span>' : ''}
+        `;
+        body.appendChild(meta);
+
+        const arrow = document.createElement('span');
+        arrow.className = isCurrent
+          ? 'text-orange-600 dark:text-orange-400 text-sm font-bold shrink-0 self-center'
+          : 'text-neutral-400 dark:text-neutral-500 text-sm shrink-0 self-center';
+        arrow.textContent = isCurrent ? '✓' : '→';
+
+        btn.appendChild(numBadge);
+        btn.appendChild(body);
+        btn.appendChild(arrow);
+        listEl.appendChild(btn);
       });
-      if (keys.length === 0) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = scenarioSearchQuery.trim() ? 'Ничего не найдено' : 'Нет ситуаций в этом разделе';
-        scSel.appendChild(opt);
-      } else if (prevVal && keys.includes(prevVal)) {
-        scSel.value = prevVal;
-      } else {
-        scSel.value = keys[0];
+    }
+
+    function openScenarioPickerModal() {
+      refreshScenarioSelector();
+      const modal = document.getElementById('scenarioPickerModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      const listEl = document.getElementById('scenarioPickerList');
+      if (listEl && currentScenarioId) {
+        const activeCard = listEl.querySelector(`[data-scenario-id="${CSS.escape(String(currentScenarioId))}"]`);
+        if (activeCard) {
+          requestAnimationFrame(() => activeCard.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        }
       }
+    }
+
+    function closeScenarioPickerModal() {
+      const modal = document.getElementById('scenarioPickerModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function selectScenarioFromPicker(id) {
+      closeScenarioPickerModal();
+      loadScenario(id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function refreshProcedureSelector() {
@@ -2185,7 +2473,7 @@
         currentScenarioNode = null;
       }
 
-      document.getElementById('scenarioSelector').value = id;
+      updateScenarioSelectorButton(id);
       document.getElementById('scenarioExplanationBox').classList.add('hidden');
       document.getElementById('scenarioFinishBox').classList.add('hidden');
       document.getElementById('scenarioBranchBox').classList.add('hidden');
@@ -3314,27 +3602,34 @@
     }
 
     function resetStats() {
-      if (confirm('Сбросить всю статистику обучения и список ошибок?')) {
-        db.stats = {
-          pteCorrect: 0,
-          pteTotal: 0,
-          scenariosDone: 0,
-          proceduresDone: 0,
-          totalAttempts: 0,
-          correctAttempts: 0
-        };
-        mistakeIds.clear();
-        completedScenarios.clear();
-        completedProcedures.clear();
-        sectionProgress = {};
-        localStorage.removeItem('metro_section_progress');
-        saveLocalData();
-        if (pteMode === 'training' || pteMode === 'equipment') loadOrStartPteMode();
-        refreshScenarioSelector();
-        refreshProcedureSelector();
-        if (pteMode === 'mistakes') setPteMode('mistakes');
-        showToast('Статистика сброшена', 'info');
-      }
+      showConfirmDialog({
+        title: 'Сбросить всю статистику?',
+        message: 'Будут обнулены счётчики правильных ответов, список ошибок, пройденные аварийки и сохранённые позиции в разделах.',
+        confirmText: 'Сбросить',
+        cancelText: 'Отмена',
+        variant: 'danger',
+        onConfirm: () => {
+          db.stats = {
+            pteCorrect: 0,
+            pteTotal: 0,
+            scenariosDone: 0,
+            proceduresDone: 0,
+            totalAttempts: 0,
+            correctAttempts: 0
+          };
+          mistakeIds.clear();
+          completedScenarios.clear();
+          completedProcedures.clear();
+          sectionProgress = {};
+          localStorage.removeItem('metro_section_progress');
+          saveLocalData();
+          if (pteMode === 'training' || pteMode === 'equipment') loadOrStartPteMode();
+          refreshScenarioSelector();
+          refreshProcedureSelector();
+          if (pteMode === 'mistakes') setPteMode('mistakes');
+          showToast('Статистика сброшена', 'info');
+        }
+      });
     }
 
     function loadDemoData() {
