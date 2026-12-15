@@ -2429,7 +2429,14 @@
     }
 
     function getEquipmentTestsList() {
-      return (db.equipmentTests && db.equipmentTests.length > 0) ? db.equipmentTests : DEFAULT_EQUIPMENT_TESTS;
+      const raw = (db.equipmentTests && db.equipmentTests.length > 0) ? db.equipmentTests : DEFAULT_EQUIPMENT_TESTS;
+      const cleaned = raw.filter(q => {
+        const id = (q.id || '').toUpperCase();
+        const cat = (q.category || '').toUpperCase();
+        return !id.startsWith('ISI-') && !id.startsWith('IDP-') && !id.startsWith('PTE-') &&
+               !cat.startsWith('ИСИ') && !cat.startsWith('ИДП') && !cat.startsWith('ПТЭ');
+      });
+      return cleaned.length > 0 ? cleaned : DEFAULT_EQUIPMENT_TESTS;
     }
 
     function getQuestionsForSection(sec) {
