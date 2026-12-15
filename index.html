@@ -254,6 +254,9 @@
               <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25 font-mono font-bold text-[11px] tabular">
                 <span id="cardPteCount">0</span> вопр.
               </span>
+              <span id="cardPteProgress" class="hidden px-2 py-0.5 rounded-md surface-elevated border text-neutral-700 dark:text-neutral-300 font-mono font-semibold text-[10px] tabular">
+                Вопрос 1 / 0
+              </span>
               <span id="cardPteMistakes" class="hidden px-2 py-0.5 rounded-md bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/25 font-mono font-semibold text-[10px] tabular">
                 Ошибок: 0
               </span>
@@ -280,6 +283,9 @@
             <div class="flex flex-col items-end gap-1.5 shrink-0">
               <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 text-sky-700 dark:text-sky-400 border border-sky-500/25 font-mono font-bold text-[11px] tabular">
                 <span id="cardIsiCount">50</span> вопр.
+              </span>
+              <span id="cardIsiProgress" class="hidden px-2 py-0.5 rounded-md surface-elevated border text-neutral-700 dark:text-neutral-300 font-mono font-semibold text-[10px] tabular">
+                Вопрос 1 / 50
               </span>
               <span id="cardIsiMistakes" class="hidden px-2 py-0.5 rounded-md bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/25 font-mono font-semibold text-[10px] tabular">
                 Ошибок: 0
@@ -308,6 +314,9 @@
               <span class="px-2.5 py-1 rounded-lg bg-orange-500/15 text-orange-700 dark:text-orange-400 border border-orange-500/25 font-mono font-bold text-[11px] tabular">
                 <span id="cardManeuversCount">40</span> вопр.
               </span>
+              <span id="cardManeuversProgress" class="hidden px-2 py-0.5 rounded-md surface-elevated border text-neutral-700 dark:text-neutral-300 font-mono font-semibold text-[10px] tabular">
+                Вопрос 1 / 40
+              </span>
               <span id="cardManeuversMistakes" class="hidden px-2 py-0.5 rounded-md bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/25 font-mono font-semibold text-[10px] tabular">
                 Ошибок: 0
               </span>
@@ -325,7 +334,10 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
             <span>К выбору раздела</span>
           </button>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5">
+            <button id="pteRestartSectionBtn" type="button" onclick="confirmRestartSection()" class="hidden px-2 py-0.5 rounded-md surface-elevated border text-[11px] font-semibold text-neutral-600 dark:text-neutral-300 hover:text-amber-600 dark:hover:text-amber-400 pressable" title="Начать раздел с 1-го вопроса">
+              Сначала
+            </button>
             <span id="pteActiveSectionBadge" class="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25">ПТЭ</span>
             <span id="pteActiveSectionTotal" class="text-[11px] font-mono text-neutral-500 dark:text-neutral-400 tabular">0 вопр.</span>
           </div>
@@ -351,6 +363,7 @@
           <button onclick="setEquipmentTestFilter('Электрика')" data-filter="Электрика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Электрика</button>
           <button onclick="setEquipmentTestFilter('Пневматика')" data-filter="Пневматика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Пневматика</button>
           <button onclick="setEquipmentTestFilter('Механика')" data-filter="Механика" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all pressable">Механика</button>
+          <button id="eqRestartSectionBtn" type="button" onclick="confirmRestartSection()" class="hidden ml-auto px-2.5 py-1 rounded-lg text-[11px] font-semibold surface-elevated border text-neutral-600 dark:text-neutral-300 hover:text-green-600 dark:hover:text-green-400 pressable">Сначала</button>
         </div>
 
         <!-- Карточка активного вопроса -->
@@ -964,6 +977,7 @@
     let pteSessionCorrect = 0;
     let pteSessionWrong = 0;
     let pteSessionMistakes = [];
+    let sectionProgress = {}; // { [sectionKey]: { index, questionKey, selected, answered, history, sessionCorrect, sessionWrong, sessionMistakes, total } }
 
     let scenarioSystemFilter = 'all';
     let scenarioSearchQuery = '';
@@ -1071,6 +1085,11 @@
         completedProcedures = new Set(JSON.parse(localStorage.getItem('metro_done_procedures') || '[]'));
       } catch (e) {}
 
+      try {
+        const savedProg = JSON.parse(localStorage.getItem('metro_section_progress') || '{}');
+        if (savedProg && typeof savedProg === 'object') sectionProgress = savedProg;
+      } catch (e) {}
+
       const savedSheetId = localStorage.getItem('metro_sheet_id');
       if (savedSheetId) {
         document.getElementById('sheetsIdInput').value = savedSheetId;
@@ -1096,6 +1115,7 @@
         localStorage.setItem('metro_mistakes', JSON.stringify([...mistakeIds]));
         localStorage.setItem('metro_done_scenarios', JSON.stringify([...completedScenarios]));
         localStorage.setItem('metro_done_procedures', JSON.stringify([...completedProcedures]));
+        localStorage.setItem('metro_section_progress', JSON.stringify(sectionProgress));
       } catch (e) {
         console.warn('Не удалось сохранить в localStorage:', e);
       }
@@ -1208,6 +1228,68 @@
       return cnt;
     }
 
+    function getProgressStorageKey(sec = pteSection, eqFilter = equipmentTestFilter) {
+      if (sec === 'equipment') return `equipment:${eqFilter || 'all'}`;
+      return sec || 'pte';
+    }
+
+    function saveCurrentSectionProgress() {
+      if (pteMode !== 'training' && pteMode !== 'equipment') return;
+      if (!pteList || pteList.length === 0) return;
+      const key = getProgressStorageKey();
+      const curQ = pteList[pteIndex];
+      sectionProgress[key] = {
+        index: pteIndex,
+        questionKey: curQ ? getQuestionKey(curQ, pteIndex) : '',
+        selected: pteSelected,
+        answered: pteAnswered,
+        history: pteHistory,
+        sessionCorrect: pteSessionCorrect,
+        sessionWrong: pteSessionWrong,
+        sessionMistakes: pteSessionMistakes,
+        total: pteList.length
+      };
+      try {
+        localStorage.setItem('metro_section_progress', JSON.stringify(sectionProgress));
+      } catch (e) {}
+      updateSectionProgressBadges();
+    }
+
+    function clearSectionProgress(key = getProgressStorageKey()) {
+      delete sectionProgress[key];
+      try {
+        localStorage.setItem('metro_section_progress', JSON.stringify(sectionProgress));
+      } catch (e) {}
+      updateSectionProgressBadges();
+    }
+
+    function updateSectionProgressBadges() {
+      const cardProgMap = [
+        { sec: 'pte', id: 'cardPteProgress' },
+        { sec: 'isi', id: 'cardIsiProgress' },
+        { sec: 'maneuvers', id: 'cardManeuversProgress' }
+      ];
+      cardProgMap.forEach(({ sec, id }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const list = getQuestionsForSection(sec);
+        const saved = sectionProgress[sec];
+        if (saved && list.length > 0 && (saved.index > 0 || saved.answered)) {
+          const displayIdx = Math.min(saved.index + 1, list.length);
+          el.textContent = `Вопрос ${displayIdx} / ${list.length}`;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      const showRestart = (pteMode === 'training' || pteMode === 'equipment') && (pteIndex > 0 || pteAnswered);
+      const secRestartBtn = document.getElementById('pteRestartSectionBtn');
+      if (secRestartBtn) secRestartBtn.classList.toggle('hidden', !showRestart);
+      const eqRestartBtn = document.getElementById('eqRestartSectionBtn');
+      if (eqRestartBtn) eqRestartBtn.classList.toggle('hidden', !showRestart || pteMode !== 'equipment');
+    }
+
     function updateSectionMistakeBadges() {
       const activeCount = countMistakesForSection(pteSection);
       const mBadge = document.getElementById('mistakesBadge');
@@ -1236,6 +1318,8 @@
           el.classList.add('hidden');
         }
       });
+
+      updateSectionProgressBadges();
     }
 
     function showPteSectionSelector() {
@@ -1268,7 +1352,7 @@
     function setEquipmentTestFilter(cat) {
       equipmentTestFilter = cat;
       updateFilterButtons('equipmentTestFilters', cat, 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30');
-      if (pteMode === 'equipment') restartCurrentPteMode();
+      if (pteMode === 'equipment') loadOrStartPteMode();
     }
 
     function setPteMode(mode) {
@@ -1299,10 +1383,63 @@
       }
 
       updateSectionMistakeBadges();
-      restartCurrentPteMode();
+      loadOrStartPteMode();
     }
 
-    function restartCurrentPteMode() {
+    function loadOrStartPteMode() {
+      document.getElementById('pteResultCard').classList.add('hidden');
+      document.getElementById('pteEmptyMistakes').classList.add('hidden');
+      document.getElementById('pteQuestionCard').classList.remove('hidden');
+
+      const sectionQuestions = getQuestionsForSection(pteSection);
+
+      if (pteMode === 'training' || pteMode === 'equipment') {
+        if (pteMode === 'training') {
+          pteList = [...sectionQuestions];
+        } else {
+          const allEq = getEquipmentTestsList();
+          pteList = equipmentTestFilter === 'all'
+            ? [...allEq]
+            : allEq.filter(q => (q.category || '').toLowerCase() === equipmentTestFilter.toLowerCase());
+        }
+
+        const key = getProgressStorageKey();
+        const saved = sectionProgress[key];
+        if (saved && pteList.length > 0) {
+          let restoredIdx = 0;
+          if (
+            typeof saved.index === 'number' &&
+            saved.index >= 0 &&
+            saved.index < pteList.length &&
+            (!saved.questionKey || getQuestionKey(pteList[saved.index], saved.index) === saved.questionKey)
+          ) {
+            restoredIdx = saved.index;
+          } else if (saved.questionKey) {
+            const byId = pteList.findIndex((q, i) => getQuestionKey(q, i) === saved.questionKey);
+            restoredIdx = byId !== -1 ? byId : Math.min(Math.max(0, saved.index || 0), pteList.length - 1);
+          } else if (typeof saved.index === 'number') {
+            restoredIdx = Math.min(Math.max(0, saved.index), pteList.length - 1);
+          }
+
+          pteIndex = restoredIdx;
+          pteHistory = Array.isArray(saved.history) ? saved.history : [];
+          const histAtCur = pteHistory[pteIndex];
+          if (histAtCur) {
+            pteSelected = histAtCur.selected;
+            pteAnswered = histAtCur.answered;
+          } else {
+            pteSelected = saved.selected !== undefined ? saved.selected : null;
+            pteAnswered = Boolean(saved.answered);
+          }
+          pteSessionCorrect = saved.sessionCorrect || 0;
+          pteSessionWrong = saved.sessionWrong || 0;
+          pteSessionMistakes = Array.isArray(saved.sessionMistakes) ? saved.sessionMistakes : [];
+          renderPte();
+          return;
+        }
+      }
+
+      // Если сохранённого прогресса нет или открыт Экзамен / Ошибки — старт с начала
       pteIndex = 0;
       pteSelected = null;
       pteAnswered = false;
@@ -1311,26 +1448,14 @@
       pteSessionWrong = 0;
       pteSessionMistakes = [];
 
-      document.getElementById('pteResultCard').classList.add('hidden');
-      document.getElementById('pteEmptyMistakes').classList.add('hidden');
-      document.getElementById('pteQuestionCard').classList.remove('hidden');
-
-      const sectionQuestions = getQuestionsForSection(pteSection);
-
-      if (pteMode === 'training') {
-        pteList = [...sectionQuestions];
-      } else if (pteMode === 'exam') {
+      if (pteMode === 'exam') {
         pteList = [...sectionQuestions].sort(() => 0.5 - Math.random()).slice(0, Math.min(20, sectionQuestions.length));
-      } else if (pteMode === 'equipment') {
-        const allEq = getEquipmentTestsList();
-        pteList = equipmentTestFilter === 'all'
-          ? [...allEq]
-          : allEq.filter(q => (q.category || '').toLowerCase() === equipmentTestFilter.toLowerCase());
       } else if (pteMode === 'mistakes') {
         pteList = sectionQuestions.filter((q, idx) => mistakeIds.has(getQuestionKey(q, idx)));
         if (pteList.length === 0) {
           document.getElementById('pteQuestionCard').classList.add('hidden');
           document.getElementById('pteEmptyMistakes').classList.remove('hidden');
+          updateSectionProgressBadges();
           return;
         }
       }
@@ -1338,7 +1463,25 @@
       renderPte();
     }
 
+    function restartCurrentPteMode() {
+      if (pteMode === 'training' || pteMode === 'equipment') {
+        clearSectionProgress();
+      }
+      loadOrStartPteMode();
+    }
+
+    function confirmRestartSection() {
+      if (pteMode !== 'training' && pteMode !== 'equipment') return;
+      if (pteIndex === 0 && !pteAnswered) return;
+      if (confirm('Начать этот раздел заново с 1-го вопроса?')) {
+        restartCurrentPteMode();
+        showToast('Раздел начат с 1-го вопроса', 'info');
+      }
+    }
+
     function renderPte() {
+      updateSectionProgressBadges();
+
       if (!pteList || pteList.length === 0) {
         document.getElementById('pteQuestion').textContent = 'Нет загруженных вопросов. Обновите базу на вкладке «База».';
         document.getElementById('pteAnswers').innerHTML = '';
@@ -1455,6 +1598,7 @@
     function selectPteOption(idx) {
       if (pteAnswered) return;
       pteSelected = idx;
+      saveCurrentSectionProgress();
       renderPte();
     }
 
@@ -1464,6 +1608,7 @@
       const hist = pteHistory[pteIndex];
       pteSelected = hist ? hist.selected : null;
       pteAnswered = hist ? hist.answered : false;
+      saveCurrentSectionProgress();
       renderPte();
     }
 
@@ -1500,6 +1645,7 @@
         }
 
         saveLocalData();
+        saveCurrentSectionProgress();
         renderPte();
       } else {
         if (pteIndex === pteList.length - 1) {
@@ -1510,11 +1656,15 @@
         const hist = pteHistory[pteIndex];
         pteSelected = hist ? hist.selected : null;
         pteAnswered = hist ? hist.answered : false;
+        saveCurrentSectionProgress();
         renderPte();
       }
     }
 
     function showPteResult() {
+      if (pteMode === 'training' || pteMode === 'equipment') {
+        clearSectionProgress();
+      }
       document.getElementById('pteQuestionCard').classList.add('hidden');
       document.getElementById('pteResultCard').classList.remove('hidden');
 
@@ -3176,7 +3326,10 @@
         mistakeIds.clear();
         completedScenarios.clear();
         completedProcedures.clear();
+        sectionProgress = {};
+        localStorage.removeItem('metro_section_progress');
         saveLocalData();
+        if (pteMode === 'training' || pteMode === 'equipment') loadOrStartPteMode();
         refreshScenarioSelector();
         refreshProcedureSelector();
         if (pteMode === 'mistakes') setPteMode('mistakes');
