@@ -393,6 +393,219 @@
       }
     }
   </style>
+
+<style id="metro-trainer-scenario-ux-v3">
+/* Scenario catalogue: clearer hierarchy, touch targets and completion state */
+#scenarioListView #scenarioCardsList { gap: 12px !important; }
+#scenarioListView #scenarioCardsList > button {
+  min-height: 104px; padding: 15px !important; border-radius: 16px !important;
+  align-items: flex-start !important; gap: 12px !important;
+  transition: border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+#scenarioListView #scenarioCardsList > button:hover {
+  border-color: rgba(22,163,74,.55) !important; box-shadow: 0 5px 16px rgba(0,0,0,.06);
+}
+#scenarioListView #scenarioCardsList > button:active,
+#scenarioRunnerView #scenarioAnswers > button:active,
+#scenarioRunnerView #scenarioBranchButtons > button:active { transform: scale(.99); }
+#scenarioListView #scenarioCardsList > button > span:first-child {
+  min-width: 46px !important; min-height: 38px !important; height: auto !important;
+  padding: 7px 8px !important; border-radius: 11px !important; line-height: 1.25 !important;
+}
+#scenarioListView #scenarioCardsList > button > div { gap: 8px !important; }
+#scenarioListView #scenarioCardsList > button > div > div:first-child {
+  font-size: 14px !important; line-height: 1.45 !important; font-weight: 750 !important;
+}
+#scenarioListView #scenarioCardsList > button > div > div:nth-child(2) span {
+  padding: 5px 8px !important; border-radius: 8px !important;
+}
+#scenarioRunnerView #scenarioAnswers { gap: 10px !important; }
+#scenarioRunnerView #scenarioAnswers > button {
+  min-height: 68px; padding: 14px 16px !important; border-radius: 14px !important;
+  line-height: 1.5 !important; transition: border-color .16s ease, background .16s ease, transform .16s ease;
+}
+#scenarioRunnerView #scenarioAnswers > button:focus-visible,
+#scenarioRunnerView #scenarioBranchButtons > button:focus-visible {
+  outline: 2px solid #16a34a; outline-offset: 2px;
+}
+#scenarioRunnerView #scenarioBranchButtons > button {
+  min-height: 54px; padding: 13px 14px !important; border-radius: 13px !important; line-height: 1.5 !important;
+}
+#scenarioRunnerView #scenarioCompletedSteps > div {
+  border-radius: 13px !important; padding: 11px 12px !important; line-height: 1.55 !important;
+}
+#scenarioRunnerView #scenarioExplanationBox {
+  border-radius: 14px !important; padding: 14px !important; line-height: 1.6 !important;
+}
+#scenarioRunnerView #scenarioFinishBox {
+  margin-top: 14px !important; padding: 15px !important; border-radius: 17px !important;
+  background: linear-gradient(145deg, rgba(220,245,232,.96), rgba(239,250,244,.96)) !important;
+  border: 1.5px solid #a9dec1 !important; box-shadow: 0 7px 20px rgba(38,130,82,.07);
+}
+#scenarioRunnerView #scenarioFinishBox > div:first-child {
+  align-items: center !important; gap: 11px !important; margin-bottom: 13px !important;
+}
+#scenarioRunnerView #scenarioFinishBox > div:first-child > div:first-child {
+  width: 38px !important; height: 38px !important; border-radius: 12px !important; flex: 0 0 38px;
+}
+#scenarioRunnerView #scenarioFinishBox > div:first-child > div:nth-child(2) > div:first-child {
+  font-size: 14px !important; line-height: 1.4 !important; font-weight: 850 !important;
+}
+#scenarioRunnerView #scenarioFinishMeta { font-size: 12px !important; line-height: 1.5 !important; }
+#scenarioRunnerView #scenarioFinishBox > div:last-child {
+  display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important;
+}
+#scenarioRunnerView #scenarioFinishBox > div:last-child > button {
+  min-height: 45px !important; border-radius: 12px !important; padding: 10px 12px !important;
+  font-size: 13px !important; line-height: 1.25 !important; white-space: nowrap;
+}
+#scenarioRunnerView #scenarioFinishBox #scenarioNextItemBtn {
+  grid-column: 1 / -1; min-height: 49px !important; font-size: 14px !important;
+  font-weight: 850 !important; box-shadow: 0 3px 0 #c76a12;
+}
+html.dark #scenarioRunnerView #scenarioFinishBox {
+  background: linear-gradient(145deg, #20382d, #263f33) !important; border-color: #477a5c !important;
+}
+html.dark #scenarioRunnerView #scenarioCompletedSteps > div {
+  background: rgba(34,120,75,.16) !important; border-color: rgba(74,160,108,.35) !important;
+}
+@media (max-width: 600px) {
+  #scenarioListView #scenarioCardsList { grid-template-columns: minmax(0,1fr) !important; }
+  #scenarioRunnerView #scenarioAnswers { grid-template-columns: minmax(0,1fr) !important; }
+  #scenarioRunnerView #scenarioAnswers > button { min-height: 68px; padding: 14px !important; font-size: 14px !important; }
+  #scenarioRunnerView #scenarioFinishBox { padding: 12px !important; }
+  #scenarioRunnerView #scenarioFinishBox > div:last-child > button {
+    min-height: 47px !important; font-size: 12px !important; padding: 9px 8px !important;
+  }
+  #scenarioRunnerView #scenarioFinishBox #scenarioNextItemBtn { min-height: 50px !important; font-size: 14px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #scenarioListView #scenarioCardsList > button,
+  #scenarioRunnerView #scenarioAnswers > button,
+  #scenarioRunnerView #scenarioBranchButtons > button { transition: none !important; }
+}
+</style>
+
+
+<style id="metro-trainer-navigation-ux-v1">
+  /* Главная навигация: заметное активное состояние и удобные зоны нажатия */
+  #appNav {
+    border-top-color: var(--border-main);
+    box-shadow: 0 -8px 28px rgba(0,0,0,.12);
+    padding-top: 5px;
+  }
+  #appNav .app-nav-inner { gap: 3px; }
+  #appNav .nav-item {
+    position: relative;
+    min-width: 0;
+    min-height: 48px;
+    justify-content: center;
+    padding: 6px 2px 5px;
+    border-radius: 12px;
+    transition: background-color .18s ease, color .18s ease, transform .18s ease;
+    touch-action: manipulation;
+  }
+  #appNav .nav-item svg { width: 21px; height: 21px; transition: transform .18s ease; }
+  #appNav .nav-item span { line-height: 1.15; letter-spacing: -.01em; }
+  #appNav .nav-item:hover { background: rgba(127,127,127,.09); }
+  #appNav .nav-item:active { transform: scale(.96); }
+  #appNav .nav-item.nav-item-active {
+    background: rgba(127,127,127,.12);
+    font-weight: 800;
+  }
+  #appNav .nav-item.nav-item-active::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    width: 22px;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    background: currentColor;
+    transform: translateX(-50%);
+  }
+  #appNav .nav-item.nav-item-active svg { transform: translateY(-1px); }
+  #appNav .nav-item:focus-visible,
+  .tab-content button:focus-visible {
+    outline: 2px solid #22c55e;
+    outline-offset: 3px;
+  }
+  /* Карточки разделов: единый интерактивный отклик без изменения содержания */
+  #pteSectionSelectView > button,
+  #equipmentSectionSelectView > button {
+    position: relative;
+    min-height: 116px;
+    overflow: hidden;
+    transition: border-color .18s ease, background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+  }
+  #pteSectionSelectView > button:hover,
+  #equipmentSectionSelectView > button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 24px rgba(0,0,0,.10);
+  }
+  #pteSectionSelectView > button:active,
+  #equipmentSectionSelectView > button:active { transform: scale(.99); }
+  #pteSectionSelectView > button > div,
+  #equipmentSectionSelectView > button > div { min-width: 0; }
+  #pteSectionSelectView > button h3,
+  #equipmentSectionSelectView > button h3 { line-height: 1.35; }
+  #pteSectionSelectView > button p,
+  #equipmentSectionSelectView > button p { max-width: 58ch; }
+  /* На узких экранах счётчики не сжимают названия разделов */
+  @media (max-width: 390px) {
+    #pteSectionSelectView > button,
+    #equipmentSectionSelectView > button { padding: 13px; }
+    #pteSectionSelectView > button > div,
+    #equipmentSectionSelectView > button > div { gap: 9px; }
+    #pteSectionSelectView > button .shrink-0,
+    #equipmentSectionSelectView > button .shrink-0 { max-width: 92px; }
+    #appNav .nav-item { min-height: 46px; }
+    #appNav .nav-item svg { width: 19px; height: 19px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #appNav .nav-item,
+    #appNav .nav-item svg,
+    #pteSectionSelectView > button,
+    #equipmentSectionSelectView > button { transition: none; }
+  }
+</style>
+
+
+  <style id="metro-internal-navigation-v2">
+    /* Единая доступная зона нажатия для внутренних кнопок возврата и перехода к спискам. */
+    .tab-content button[onclick*="show"],
+    .tab-content button[onclick*="Selector"],
+    .tab-content button[onclick*="List"] {
+      scroll-margin-top: 1rem;
+    }
+    .tab-content button[onclick*="showScenarioList"],
+    .tab-content button[onclick*="showProcedureList"],
+    .tab-content button[onclick*="showCouplingSelector"],
+    .tab-content button[onclick*="showPteSectionSelector"],
+    .tab-content button[onclick*="showEquipmentSectionSelector"],
+    .tab-content button[onclick*="handleRunnerBackClick"] {
+      min-height: 40px;
+      padding-top: .55rem;
+      padding-bottom: .55rem;
+      touch-action: manipulation;
+    }
+    .tab-content button:focus-visible,
+    #bottomNav button:focus-visible {
+      outline: 3px solid rgba(245, 158, 11, .75);
+      outline-offset: 3px;
+    }
+    @media (max-width: 420px) {
+      .tab-content button[onclick*="showScenarioList"],
+      .tab-content button[onclick*="showProcedureList"],
+      .tab-content button[onclick*="showCouplingSelector"],
+      .tab-content button[onclick*="showPteSectionSelector"],
+      .tab-content button[onclick*="showEquipmentSectionSelector"],
+      .tab-content button[onclick*="handleRunnerBackClick"] {
+        min-height: 44px;
+      }
+    }
+  </style>
+
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-amber-500/30 selection:text-amber-700 dark:selection:text-amber-200">
   <!-- ЭКРАН ЗАГРУЗКИ (SPLASH SCREEN) -->
@@ -739,6 +952,7 @@
               <div class="flex items-center gap-2 min-w-0 flex-1">
                 <span id="pteModeBadge" class="text-[11px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/25 truncate min-w-0">ПТЭ</span>
                 <span id="pteCounter" class="text-xs font-mono tabular text-neutral-500 dark:text-neutral-400 shrink-0">0 / 0</span>
+                <span id="pteExamTimer" class="hidden text-xs font-mono font-bold text-orange-600 dark:text-orange-400 shrink-0" aria-live="polite"></span>
               </div>
               <div class="flex items-center gap-2 text-xs font-mono tabular shrink-0">
                 <span class="text-green-600 dark:text-green-400" id="pteSessionCorrect">✓ 0</span>
@@ -843,6 +1057,11 @@
               Вернуться к тренировке
             </button>
           </div>
+        </div>
+
+        <div id="pteExamHistoryCard" class="surface-card border rounded-2xl p-4 mt-3">
+          <div class="flex items-center justify-between gap-2 mb-2"><h3 class="text-sm font-bold">История экзаменов</h3><span class="text-[10px] text-neutral-500">Последние 5 попыток</span></div>
+          <div id="pteExamHistory"></div>
         </div>
 
         <!-- Пустое состояние для режима "Ошибки" -->
@@ -1230,6 +1449,20 @@
         <button onclick="resetStats()" class="w-full mt-3.5 py-2.5 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 bg-red-500/10 hover:bg-red-500/15 border border-red-500/25 pressable">
           Сбросить статистику и список ошибок
         </button>
+      </div>
+
+      <div class="surface-card border rounded-2xl p-4 sm:p-5 md:col-span-2" id="mtV5AnalyticsPanel">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div><h2 class="text-sm font-bold uppercase tracking-wide">Расширенная статистика</h2><p class="text-xs text-neutral-500 mt-1">История экзаменов и подготовки к смене на этом устройстве</p></div>
+          <button type="button" onclick="mtV5RenderAnalytics()" class="rounded-lg surface-inset px-3 py-2 text-xs font-semibold">Обновить</button>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="mtV5Summary"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
+          <div><h3 class="text-xs font-bold uppercase tracking-wide mb-2">Результаты по дисциплинам</h3><div id="mtV5DisciplineStats" class="space-y-2 text-sm"></div></div>
+          <div><h3 class="text-xs font-bold uppercase tracking-wide mb-2">Последние 7 дней</h3><div id="mtV5DailyStats" class="space-y-2 text-sm"></div></div>
+        </div>
+        <div class="mt-4"><h3 class="text-xs font-bold uppercase tracking-wide mb-2">Последние тренировки и экзамены</h3><div id="mtV5History" class="space-y-2 text-sm"></div></div>
+        <p class="text-[11px] text-neutral-500 mt-3">История хранится локально в браузере. Очистка данных сайта или переход на другое устройство её не перенесёт.</p>
       </div>
 
       <div class="surface-card border rounded-2xl p-4 sm:p-5">
@@ -1698,33 +1931,33 @@
     </div>
 
     <div class="app-nav-inner max-w-xl md:max-w-4xl lg:max-w-5xl mx-auto grid grid-cols-6 px-0.5 md:px-4 pt-2 md:pt-2.5">
-      <button onclick="switchTab('pte')" id="nav-pte" class="nav-item nav-item-active flex flex-col items-center gap-1 py-1 text-amber-600 dark:text-amber-400 pressable">
+      <button onclick="switchTab('pte')" id="nav-pte" class="nav-item nav-item-active flex flex-col items-center gap-1 py-1 text-amber-600 dark:text-amber-400 pressable" aria-label="Нормативные тесты">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
         <span class="text-[9px] sm:text-[10px] md:text-xs font-semibold truncate max-w-full">ПТЭ</span>
       </button>
 
-      <button onclick="switchTab('equipment')" id="nav-equipment" class="nav-item flex flex-col items-center gap-1 py-1 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-300 pressable">
+      <button onclick="switchTab('equipment')" id="nav-equipment" class="nav-item flex flex-col items-center gap-1 py-1 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-300 pressable" aria-label="Оборудование">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         <span class="nav-label-short text-[9px] sm:text-[10px] md:text-xs font-semibold truncate max-w-full">Оборуд.</span>
         <span class="nav-label-full hidden text-xs font-semibold truncate max-w-full">Оборудование</span>
       </button>
 
-      <button onclick="switchTab('scenarios')" id="nav-scenarios" class="nav-item flex flex-col items-center gap-1 py-1 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-300 pressable">
+      <button onclick="switchTab('scenarios')" id="nav-scenarios" class="nav-item flex flex-col items-center gap-1 py-1 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-300 pressable" aria-label="Аварийные ситуации">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
         <span class="text-[9px] sm:text-[10px] md:text-xs font-semibold truncate max-w-full">Аварийки</span>
       </button>
 
-      <button onclick="switchTab('procedures')" id="nav-procedures" class="nav-item flex flex-col items-center gap-1 py-1 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-300 pressable">
+      <button onclick="switchTab('procedures')" id="nav-procedures" class="nav-item flex flex-col items-center gap-1 py-1 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-300 pressable" aria-label="Регламенты приёмки">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
         <span class="text-[9px] sm:text-[10px] md:text-xs font-semibold truncate max-w-full">Приёмка</span>
       </button>
 
-      <button onclick="switchTab('coupling')" id="nav-coupling" class="nav-item flex flex-col items-center gap-1 py-1 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-300 pressable">
+      <button onclick="switchTab('coupling')" id="nav-coupling" class="nav-item flex flex-col items-center gap-1 py-1 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-300 pressable" aria-label="Учебно-тренировочный сцеп">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
         <span class="text-[9px] sm:text-[10px] md:text-xs font-semibold truncate max-w-full">Сцеп</span>
       </button>
 
-      <button onclick="switchTab('database')" id="nav-database" class="nav-item flex flex-col items-center gap-1 py-1 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-300 pressable">
+      <button onclick="switchTab('database')" id="nav-database" class="nav-item flex flex-col items-center gap-1 py-1 text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-300 pressable" aria-label="База и синхронизация">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
         <span class="text-[9px] sm:text-[10px] md:text-xs font-semibold truncate max-w-full">База</span>
       </button>
@@ -1824,6 +2057,50 @@
       excludedProcedureIds: ['21', '22'],
       brakeMergePrefix: 'инструкция по тормозам'
     };
+    let examStartedAt = 0;
+    let examDeadline = 0;
+    let examTimerInterval = null;
+    let examHistory = [];
+    try { examHistory = JSON.parse(localStorage.getItem('metroTrainerExamHistoryV1') || '[]'); } catch (_) { examHistory = []; }
+
+    function formatExamTime(ms) {
+      const sec = Math.max(0, Math.ceil(ms / 1000));
+      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+    }
+    function updateExamTimer() {
+      const el = document.getElementById('pteExamTimer');
+      if (!el || !examDeadline) return;
+      const left = examDeadline - Date.now();
+      el.textContent = `Осталось ${formatExamTime(left)}`;
+      el.classList.toggle('text-red-600', left <= 5 * 60 * 1000);
+      if (left <= 0 && pteMode === 'exam' && !document.getElementById('pteResultCard').classList.contains('hidden')) return;
+      if (left <= 0 && pteMode === 'exam') {
+        clearInterval(examTimerInterval); examTimerInterval = null;
+        showPteResult(true);
+      }
+    }
+    function startExamClock() {
+      clearInterval(examTimerInterval);
+      examStartedAt = Date.now();
+      examDeadline = examStartedAt + 30 * 60 * 1000;
+      updateExamTimer();
+      examTimerInterval = setInterval(updateExamTimer, 1000);
+    }
+    function saveExamHistory(total, pct, passed, timedOut) {
+      const elapsed = examStartedAt ? Math.max(0, Date.now() - examStartedAt) : 0;
+      examHistory.unshift({ date: new Date().toISOString(), section: getSectionMeta(pteSection).title, total, correct: pteSessionCorrect, wrong: pteSessionWrong, percent: pct, passed, timedOut: !!timedOut, duration: elapsed });
+      examHistory = examHistory.slice(0, 20);
+      try { localStorage.setItem('metroTrainerExamHistoryV1', JSON.stringify(examHistory)); } catch (_) {}
+      renderExamHistory();
+      if (typeof window.mtV5Record === 'function') window.mtV5Record({ type: 'exam', label: getSectionMeta(pteSection).title, total, correct: pteSessionCorrect, wrong: pteSessionWrong, percent: pct, passed: !!passed, date: new Date().toISOString() });
+    }
+    function renderExamHistory() {
+      const el = document.getElementById('pteExamHistory');
+      if (!el) return;
+      if (!examHistory.length) { el.innerHTML = '<div class="text-xs text-neutral-500">Пока нет завершённых экзаменов.</div>'; return; }
+      el.innerHTML = examHistory.slice(0, 5).map(x => `<div class="flex items-center justify-between gap-2 py-2 border-b border-[var(--border-main)] text-xs"><div><div class="font-semibold">${escapeHtml(x.section)} · ${x.passed ? 'Сдан' : 'Не сдан'}</div><div class="text-neutral-500">${new Date(x.date).toLocaleString('ru-RU')} · ${x.correct}/${x.total} верно</div></div><div class="font-mono font-bold ${x.passed ? 'text-green-600' : 'text-red-600'}">${x.percent}%</div></div>`).join('');
+    }
+
     let pteList = [];
     let pteIndex = 0;
     let pteSelected = null;
@@ -3380,6 +3657,10 @@
 
     function setPteMode(mode) {
       pteMode = mode;
+      const examTimerEl = document.getElementById('pteExamTimer');
+      if (examTimerEl) examTimerEl.classList.toggle('hidden', mode !== 'exam');
+      if (mode === 'exam') startExamClock();
+      else { clearInterval(examTimerInterval); examTimerInterval = null; examDeadline = 0; }
 
       const modeStyles = {
         training: 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30',
@@ -3405,6 +3686,7 @@
         updateFilterButtons('equipmentTestFilters', equipmentTestFilter, 'bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/30');
       }
 
+      renderExamHistory();
       updateLnaInstructionButton();
       updateSectionMistakeBadges();
       loadOrStartPteMode();
@@ -3726,7 +4008,10 @@
       }
     }
 
-    function showPteResult() {
+    function showPteResult(timedOut = false) {
+      if (examTimerInterval) { clearInterval(examTimerInterval); examTimerInterval = null; }
+      const timerEl = document.getElementById('pteExamTimer');
+      if (timerEl) timerEl.classList.add('hidden');
       const total = pteList.length;
       if (pteMode === 'training' || pteMode === 'equipment') {
         clearSectionProgress();
@@ -3742,6 +4027,7 @@
       document.getElementById('pteResultCard').classList.remove('hidden');
       const pct = total > 0 ? Math.round((pteSessionCorrect / total) * 100) : 0;
       const secMistakesCount = countMistakesForSection(pteSection);
+      if (pteMode === 'exam' && total > 0) saveExamHistory(total, pct, pteSessionWrong <= 2, timedOut);
 
       document.getElementById('resCorrect').textContent = pteSessionCorrect;
       document.getElementById('resWrong').textContent = pteSessionWrong;
@@ -3763,9 +4049,9 @@
           ? 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 bg-green-500/15 text-green-700 dark:text-green-400'
           : 'inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full mb-2 bg-red-500/15 text-red-700 dark:text-red-400';
         title.textContent = passed ? 'Отличный результат' : 'Нужна дополнительная подготовка';
-        subtitle.textContent = passed
+        subtitle.textContent = timedOut ? `Время вышло. Отвечено: ${pteIndex + (pteAnswered ? 1 : 0)} из ${total}. Допущено ошибок: ${pteSessionWrong}.` : (passed
           ? `Допущено ошибок: ${pteSessionWrong} из 2 допустимых.`
-          : `Допущено ошибок: ${pteSessionWrong} (допускается не более 2).`;
+          : `Допущено ошибок: ${pteSessionWrong} (допускается не более 2).`);
         document.getElementById('resRestartBtn').textContent = 'Новый билет (20 вопросов)';
         document.getElementById('resToTrainingBtn').classList.remove('hidden');
       } else if (pteMode === 'mistakes') {
@@ -5124,35 +5410,33 @@
       const guides = Object.values(db.equipmentGuides);
       if (guides.length === 0) return null;
       const qid = String(q.id || '').trim().toUpperCase();
-      if (qid) {
-        const byId = guides.find(g => Array.isArray(g.questionIds) && g.questionIds.some(x => String(x).trim().toUpperCase() === qid));
-        if (byId) return byId;
-      }
       const qImgRaw = String(q.image || '').trim();
       const qImg = qImgRaw.toLowerCase();
-      if (qImg) {
-        const byImg = guides.find(g => Array.isArray(g.images) && g.images.some(im => String(im.src || '').trim().toLowerCase() === qImg));
-        if (byImg) return byImg;
-      }
 
-      // If the guide is linked by question ID but has no illustration of its own,
-      // show the question's equipment image inside the guide instead of below the test question.
-      const byId = qid
-        ? guides.find(g => Array.isArray(g.questionIds) && g.questionIds.some(x => String(x).trim().toUpperCase() === qid))
+      // Сначала ищем инструкцию по ID вопроса, затем по совпадению изображения.
+      let guide = qid
+        ? guides.find(g => Array.isArray(g.questionIds) &&
+            g.questionIds.some(x => String(x).trim().toUpperCase() === qid))
         : null;
-      if (byId && qImgRaw) {
-        const existingImages = Array.isArray(byId.images) ? byId.images : [];
-        const alreadyIncluded = existingImages.some(im =>
-          String(im && im.src || '').trim().toLowerCase() === qImg
-        );
-        if (!alreadyIncluded) {
-          return {
-            ...byId,
-            images: [...existingImages, { src: qImgRaw, caption: 'Иллюстрация к вопросу по этому оборудованию' }]
-          };
-        }
+      if (!guide && qImg) {
+        guide = guides.find(g => Array.isArray(g.images) &&
+          g.images.some(im => String(im && im.src || '').trim().toLowerCase() === qImg));
       }
-      return byId || null;
+      if (!guide) return null;
+
+      // Собираем изображения инструкции и вопроса в одном окне, без дублей.
+      const existingImages = Array.isArray(guide.images) ? guide.images.filter(im => im && im.src) : [];
+      const alreadyIncluded = qImg && existingImages.some(im =>
+        String(im.src || '').trim().toLowerCase() === qImg
+      );
+      const images = qImg && !alreadyIncluded
+        ? [...existingImages, {
+            src: qImgRaw,
+            caption: `Иллюстрация к вопросу: ${q.question || guide.title || 'Оборудование'}`
+          }]
+        : existingImages;
+
+      return { ...guide, images };
     }
 
     function openEquipmentGuideModal() {
@@ -5870,5 +6154,73 @@
         .catch(() => {});
     }
   </script>
+
+  <!-- Metro Trainer V4: единый поиск + подготовка к смене -->
+  <button id="mtV4SearchFab" type="button" onclick="mtV4OpenSearch()" aria-label="Открыть единый поиск" title="Поиск по всей базе (/)" class="fixed z-[80] right-3 bottom-[5.5rem] sm:right-5 sm:bottom-6 w-12 h-12 rounded-2xl bg-neutral-900 text-white dark:bg-amber-400 dark:text-neutral-950 shadow-xl border border-white/10 flex items-center justify-center font-bold text-xl">⌕</button>
+  <button id="mtV4ShiftFab" type="button" onclick="mtV4OpenShift()" aria-label="Подготовка к смене" title="Подготовка к смене" class="fixed z-[80] right-3 bottom-[9.2rem] sm:right-5 sm:bottom-[5.4rem] px-4 h-11 rounded-xl bg-emerald-600 text-white shadow-xl border border-white/10 text-xs font-bold">Подготовка к смене</button>
+  <div id="mtV4SearchModal" class="hidden fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="mtV4SearchTitle" onclick="if(event.target===this)mtV4CloseSearch()">
+    <div class="surface-card max-w-3xl mx-auto mt-[4vh] rounded-2xl border border-[var(--border-main)] shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-[var(--border-main)] flex items-center gap-3"><div class="min-w-0 flex-1"><div id="mtV4SearchTitle" class="font-bold">Единый поиск по Metro Trainer</div><div class="text-xs text-neutral-500">Поиск по вопросам и категориям учебной базы</div></div><button type="button" onclick="mtV4CloseSearch()" class="px-3 py-2 rounded-lg surface-inset" aria-label="Закрыть поиск">✕</button></div>
+      <div class="p-4"><input id="mtV4SearchInput" type="search" autocomplete="off" placeholder="Термин, номер вопроса или документа…" class="w-full rounded-xl border border-[var(--border-main)] surface-inset px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-amber-500" oninput="mtV4RunSearch()">
+        <div class="flex flex-wrap gap-2 mt-3" id="mtV4SearchFilters"><button data-sec="all" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-black" onclick="mtV4SetFilter('all')">Все</button><button data-sec="pte" class="px-3 py-1.5 rounded-lg text-xs surface-inset" onclick="mtV4SetFilter('pte')">ПТЭ</button><button data-sec="isi" class="px-3 py-1.5 rounded-lg text-xs surface-inset" onclick="mtV4SetFilter('isi')">ИСИ</button><button data-sec="maneuvers" class="px-3 py-1.5 rounded-lg text-xs surface-inset" onclick="mtV4SetFilter('maneuvers')">ИДП</button><button data-sec="lna" class="px-3 py-1.5 rounded-lg text-xs surface-inset" onclick="mtV4SetFilter('lna')">ЛНА</button><button data-sec="equipment" class="px-3 py-1.5 rounded-lg text-xs surface-inset" onclick="mtV4SetFilter('equipment')">Оборудование</button></div>
+        <div id="mtV4SearchMeta" class="text-xs text-neutral-500 mt-3">Начните вводить запрос.</div><div id="mtV4SearchResults" class="mt-3 max-h-[58vh] overflow-y-auto divide-y divide-[var(--border-main)]"></div><button id="mtV4More" type="button" class="hidden mt-3 w-full rounded-xl surface-inset py-2 text-sm font-semibold" onclick="mtV4ShowMore()">Показать ещё</button>
+      </div>
+    </div>
+  </div>
+  <div id="mtV4ShiftModal" class="hidden fixed inset-0 z-[105] bg-black/75 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="mtV4ShiftTitle">
+    <div class="surface-card max-w-2xl mx-auto mt-[3vh] rounded-2xl border border-[var(--border-main)] shadow-2xl overflow-hidden"><div class="p-4 border-b border-[var(--border-main)] flex items-center justify-between gap-3"><div><div id="mtV4ShiftTitle" class="font-bold">Подготовка к смене</div><div class="text-xs text-neutral-500">15 вопросов из разных дисциплин</div></div><button type="button" onclick="mtV4CloseShift()" class="px-3 py-2 rounded-lg surface-inset" aria-label="Закрыть">✕</button></div>
+      <div id="mtV4ShiftBody" class="p-4"><p class="text-sm text-neutral-500 mb-4">Короткая смешанная тренировка по ПТЭ, ИСИ, ИДП и оборудованию. Вопросы выбираются случайно из доступной базы.</p><button type="button" onclick="mtV4StartShift()" class="w-full rounded-xl bg-emerald-600 text-white py-3 font-bold">Начать тренировку</button></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    const groups=[['pte','ПТЭ'],['isi','ИСИ'],['maneuvers','ИДП'],['lna','ЛНА'],['signals','Сигналы'],['eq-all','Оборудование'],['eq-elec','Электрика'],['eq-pneu','Пневматика'],['eq-mech','Механика']];
+    const norm=v=>String(v??'').toLocaleLowerCase('ru-RU').replace(/ё/g,'е').replace(/\s+/g,' ').trim();
+    let filter='all',allResults=[],shown=0,shiftItems=[],shiftIndex=0,shiftCorrect=0,shiftMistakes=[];
+    const esc=v=>typeof escapeHtml==='function'?escapeHtml(String(v??'')):String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    window.mtV4OpenSearch=()=>{const m=document.getElementById('mtV4SearchModal');m?.classList.remove('hidden');document.getElementById('mtV4SearchInput')?.focus();};
+    window.mtV4CloseSearch=()=>document.getElementById('mtV4SearchModal')?.classList.add('hidden');
+    window.mtV4SetFilter=f=>{filter=f;document.querySelectorAll('#mtV4SearchFilters button').forEach(b=>{const on=b.dataset.sec===f;b.className='px-3 py-1.5 rounded-lg text-xs '+(on?'font-semibold bg-amber-500 text-black':'surface-inset');});mtV4RunSearch();};
+    window.mtV4RunSearch=()=>{
+      const q=norm(document.getElementById('mtV4SearchInput')?.value),box=document.getElementById('mtV4SearchResults'),meta=document.getElementById('mtV4SearchMeta'),more=document.getElementById('mtV4More');if(!box||!meta)return;box.innerHTML='';
+      if(q.length<2){meta.textContent='Введите не менее двух символов.';more.classList.add('hidden');return;}
+      if(typeof getQuestionsForSection!=='function'){meta.textContent='База вопросов ещё не загружена.';return;}
+      const seen=new Set(),found=[];groups.forEach(([sec,label])=>{if(filter!=='all'&&!(filter==='equipment'?sec.startsWith('eq-'):sec===filter))return;let arr=[];try{arr=getQuestionsForSection(sec)||[]}catch(_){}arr.forEach((item,index)=>{const fields=[item.question,item.category,item.explanation,item.id,item.opt1,item.opt2,item.opt3,item.opt4],hay=norm(fields.join(' '));if(!hay.includes(q))return;const key=String(item.id||sec+'-'+index)+'|'+norm(item.question);if(seen.has(key))return;seen.add(key);let score=0;if(norm(item.id)===q)score+=100;if(norm(item.category)===q)score+=80;if(norm(item.question).startsWith(q))score+=60;else if(norm(item.question).includes(q))score+=30;if(norm(item.id).includes(q))score+=40;if(norm(item.category).includes(q))score+=20;found.push({sec,label,item,index,score});});});
+      found.sort((a,b)=>b.score-a.score);allResults=found;shown=Math.min(40,found.length);meta.textContent=`Найдено: ${found.length}. Сначала показаны наиболее точные совпадения.`;renderResults(q);more.classList.toggle('hidden',shown>=found.length);
+    };
+    function renderResults(q){const box=document.getElementById('mtV4SearchResults'),more=document.getElementById('mtV4More');box.innerHTML='';allResults.slice(0,shown).forEach(({sec,label,item,index})=>{const row=document.createElement('button');row.type='button';row.className='w-full text-left py-3 px-3 rounded-xl hover:bg-amber-500/10 transition-colors';const title=document.createElement('div');title.className='text-sm font-semibold';title.textContent=item.question||'Вопрос без текста';const sub=document.createElement('div');sub.className='text-xs text-neutral-500 mt-1';sub.textContent=label+(item.category?' · '+item.category:'')+(item.id?' · '+item.id:'');row.append(title,sub);row.addEventListener('click',()=>{mtV4CloseSearch();if(typeof openPteSection==='function'){openPteSection(sec);setTimeout(()=>{if(typeof pteList!=='undefined'&&Array.isArray(pteList)){const target=String(item.id||'');let ix=pteList.findIndex(x=>(target&&String(x.id||'')===target)||norm(x.question)===norm(item.question));if(ix>=0){pteIndex=ix;pteSelected=null;pteAnswered=false; if(typeof pteHistory!=='undefined')pteHistory[ix]=undefined;if(typeof renderPte==='function')renderPte();}}},180);}if(typeof showToast==='function')showToast('Открыт найденный вопрос.','info');});box.appendChild(row);});more.classList.toggle('hidden',shown>=allResults.length);}
+    window.mtV4ShowMore=()=>{shown=Math.min(shown+40,allResults.length);renderResults(norm(document.getElementById('mtV4SearchInput')?.value));};
+    window.mtV4OpenShift=()=>document.getElementById('mtV4ShiftModal')?.classList.remove('hidden');window.mtV4CloseShift=()=>document.getElementById('mtV4ShiftModal')?.classList.add('hidden');
+    window.mtV4StartShift=()=>{window.mtV5ShiftRecorded=false;if(typeof getQuestionsForSection!=='function'){document.getElementById('mtV4ShiftBody').textContent='База вопросов ещё не загружена. Обновите базу и попробуйте снова.';return;}const pool=[],seen=new Set();groups.forEach(([sec,label])=>{if(sec==='lna')return;let arr=[];try{arr=getQuestionsForSection(sec)||[]}catch(_){}arr.forEach((item,i)=>{const opts=[item.opt1,item.opt2,item.opt3,item.opt4].filter(Boolean);if(!item.question||opts.length<2||!Number.isInteger(Number(item.correctIdx)))return;const k=norm(item.question);if(seen.has(k))return;seen.add(k);pool.push({item,sec,label});});});for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}shiftItems=pool.slice(0,15);shiftIndex=0;shiftCorrect=0;shiftMistakes=[];if(!shiftItems.length){document.getElementById('mtV4ShiftBody').textContent='В базе пока нет подходящих вопросов для смешанной тренировки.';return;}renderShiftQuestion();};
+    function renderShiftQuestion(){const body=document.getElementById('mtV4ShiftBody');if(shiftIndex>=shiftItems.length){if(!window.mtV5ShiftRecorded){window.mtV5ShiftRecorded=true;window.mtV5Record?.({type:'shift',label:'Подготовка к смене',total:shiftItems.length,correct:shiftCorrect,wrong:shiftMistakes.length,percent:shiftItems.length?Math.round(shiftCorrect/shiftItems.length*100):0,passed:shiftMistakes.length<=2,date:new Date().toISOString(),mistakes:shiftMistakes.map(x=>x.question)});}body.innerHTML=`<div class="text-center py-4"><div class="text-xs text-neutral-500">ТРЕНИРОВКА ЗАВЕРШЕНА</div><div class="text-3xl font-bold mt-2">${shiftCorrect} / ${shiftItems.length}</div><div class="text-sm text-neutral-500 mt-1">Правильных ответов: ${Math.round(shiftCorrect/shiftItems.length*100)}%</div></div>`+(shiftMistakes.length?'<h3 class="font-bold mt-4 mb-2">Вопросы для повторения</h3>'+shiftMistakes.map(x=>`<div class="rounded-xl surface-inset p-3 mb-2"><div class="text-sm font-semibold">${esc(x.question)}</div><div class="text-xs text-red-600 mt-1">Ваш ответ: ${esc(x.chosen)}</div><div class="text-xs text-green-600">Правильно: ${esc(x.correct)}</div>${x.explanation?`<div class="text-xs text-neutral-500 mt-2">${esc(x.explanation)}</div>`:''}</div>`).join(''):'<p class="text-sm text-green-600 mt-4">Ошибок нет. Отличная работа!</p>')+'<button class="w-full rounded-xl bg-emerald-600 text-white py-3 font-bold mt-4" onclick="mtV4StartShift()">Пройти ещё раз</button>';return;}
+      const {item,label}=shiftItems[shiftIndex],opts=[item.opt1,item.opt2,item.opt3,item.opt4].filter(Boolean);body.innerHTML=`<div class="flex justify-between text-xs text-neutral-500 mb-3"><span>${esc(label)}</span><span>${shiftIndex+1} / ${shiftItems.length}</span></div><div class="h-1.5 rounded-full bg-neutral-500/20 mb-4"><div class="h-full rounded-full bg-emerald-500" style="width:${(shiftIndex+1)/shiftItems.length*100}%"></div></div><h3 class="font-bold text-base mb-4">${esc(item.question)}</h3><div id="mtV4ShiftOptions" class="space-y-2">${opts.map((o,i)=>`<button type="button" data-i="${i}" class="w-full text-left rounded-xl border border-[var(--border-main)] surface-inset p-3 text-sm hover:border-emerald-500">${String.fromCharCode(65+i)}. ${esc(o)}</button>`).join('')}</div><div id="mtV4ShiftFeedback" class="hidden mt-3 rounded-xl p-3 text-sm"></div><button id="mtV4ShiftNext" type="button" disabled class="w-full rounded-xl bg-emerald-600 disabled:opacity-40 text-white py-3 font-bold mt-4">Ответить</button>`;
+      let chosen=null,answered=false;const fb=document.getElementById('mtV4ShiftFeedback'),next=document.getElementById('mtV4ShiftNext');body.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(answered)return;chosen=Number(b.dataset.i);body.querySelectorAll('[data-i]').forEach(x=>x.classList.toggle('border-emerald-500',x===b));next.disabled=false;});next.onclick=()=>{if(chosen===null)return;if(!answered){answered=true;const ok=chosen===Number(item.correctIdx);if(ok)shiftCorrect++;else shiftMistakes.push({question:item.question,chosen:opts[chosen]||'—',correct:opts[Number(item.correctIdx)]||'—',explanation:item.explanation||''});fb.classList.remove('hidden');fb.className='mt-3 rounded-xl p-3 text-sm '+(ok?'bg-green-500/10 text-green-700':'bg-red-500/10 text-red-700');fb.textContent=ok?'Верно.':`Неверно. Правильный ответ: ${opts[Number(item.correctIdx)]||'—'}. ${item.explanation||''}`;next.textContent=shiftIndex===shiftItems.length-1?'Завершить':'Следующий вопрос';}else{shiftIndex++;renderShiftQuestion();}};
+    }
+    document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();mtV4OpenSearch();}if(e.key==='Escape'){mtV4CloseSearch();mtV4CloseShift();}});
+  })();
+  </script>
+
+  <!-- Metro Trainer V5: локальная история и расширенная аналитика -->
+  <script>
+  (function(){
+    const KEY='metroTrainerAnalyticsV5';
+    let history=[];try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(x))history=x;}catch(_){history=[];}
+    const esc=s=>typeof escapeHtml==='function'?escapeHtml(String(s??'')):String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(history.slice(0,200)));}catch(e){if(typeof showToast==='function')showToast('Не удалось сохранить историю: возможно, хранилище браузера заполнено.','error');}};
+    window.mtV5Record=data=>{if(!data||!Number.isFinite(Number(data.total)))return;history.unshift({...data,total:Number(data.total)||0,correct:Number(data.correct)||0,wrong:Number(data.wrong)||0,percent:Number(data.percent)||0,date:data.date||new Date().toISOString()});history=history.slice(0,200);save();window.mtV5RenderAnalytics();};
+    function tile(label,value){return `<div class="surface-inset border rounded-xl p-3"><div class="text-[11px] text-neutral-500">${label}</div><div class="text-xl font-bold font-mono mt-1">${value}</div></div>`;}
+    window.mtV5RenderAnalytics=()=>{
+      const summary=document.getElementById('mtV5Summary');if(!summary)return;
+      const totalRuns=history.length,totalQ=history.reduce((a,x)=>a+x.total,0),correct=history.reduce((a,x)=>a+x.correct,0),accuracy=totalQ?Math.round(correct/totalQ*100):0;
+      summary.innerHTML=tile('Завершено тренировок',totalRuns)+tile('Всего ответов',totalQ)+tile('Правильных ответов',correct)+tile('Общая точность',accuracy+'%');
+      const groups={};history.forEach(x=>{const k=x.type==='shift'?'Подготовка к смене':(x.label||'Экзамены');if(!groups[k])groups[k]={total:0,correct:0,runs:0};groups[k].total+=x.total;groups[k].correct+=x.correct;groups[k].runs++;});
+      const ds=document.getElementById('mtV5DisciplineStats');if(ds){const rows=Object.entries(groups).sort((a,b)=>(a[1].correct/Math.max(1,a[1].total))-(b[1].correct/Math.max(1,b[1].total)));ds.innerHTML=rows.length?rows.map(([name,v])=>{const pct=Math.round(v.correct/Math.max(1,v.total)*100);return `<div class="surface-inset rounded-xl p-3"><div class="flex justify-between gap-2"><span class="font-semibold">${esc(name)}</span><span class="font-mono">${pct}%</span></div><div class="h-1.5 bg-neutral-500/20 rounded-full mt-2 overflow-hidden"><div class="h-full bg-emerald-500 rounded-full" style="width:${pct}%"></div></div><div class="text-[11px] text-neutral-500 mt-1">${v.correct} из ${v.total} · ${v.runs} попыток</div></div>`;}).join(''):'<p class="text-xs text-neutral-500">Пока нет завершённых попыток. Результаты появятся после экзамена или подготовки к смене.</p>';}
+      const daily=document.getElementById('mtV5DailyStats');if(daily){const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const key=d.toISOString().slice(0,10);const items=history.filter(x=>String(x.date||'').slice(0,10)===key);const n=items.reduce((a,x)=>a+x.total,0),c=items.reduce((a,x)=>a+x.correct,0);days.push({label:d.toLocaleDateString('ru-RU',{weekday:'short',day:'2-digit'}),n,c,p:n?Math.round(c/n*100):0});}daily.innerHTML=days.map(x=>`<div class="flex items-center gap-2"><span class="w-16 shrink-0 text-xs text-neutral-500">${x.label}</span><div class="flex-1 h-2 rounded-full bg-neutral-500/20 overflow-hidden"><div class="h-full bg-amber-500" style="width:${x.p}%"></div></div><span class="w-20 text-right text-[11px] text-neutral-500">${x.n?x.p+'% · '+x.n:'—'}</span></div>`).join('');}
+      const hist=document.getElementById('mtV5History');if(hist){hist.innerHTML=history.length?history.slice(0,12).map(x=>`<div class="surface-inset rounded-xl p-3 flex items-center justify-between gap-3"><div class="min-w-0"><div class="text-xs font-semibold">${x.type==='shift'?'Подготовка к смене':'Экзамен'} · ${esc(x.label||'')}</div><div class="text-[11px] text-neutral-500">${new Date(x.date).toLocaleString('ru-RU')} · ${x.correct}/${x.total} верно${x.type==='exam'?(x.passed?' · сдан':' · не сдан'):''}</div></div><div class="font-mono font-bold ${x.percent>=80?'text-emerald-600':'text-amber-600'}">${x.percent}%</div></div>`).join(''):'<p class="text-xs text-neutral-500">История пока пуста.</p>';}
+    };
+    document.addEventListener('DOMContentLoaded',window.mtV5RenderAnalytics);setTimeout(window.mtV5RenderAnalytics,700);
+  })();
+  </script>
+
 </body>
 </html>
